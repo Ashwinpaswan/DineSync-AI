@@ -1,0 +1,57 @@
+digraph Architecture {
+graph [bgcolor="#F6FAFC", fontname="DejaVu Sans", fontsize=22, fontcolor="#143148", pad=0.35, nodesep=0.45, ranksep=0.6, dpi=160, labelloc=t, labeljust=l];
+node [shape=box, style="rounded,filled", color="#B8CDD5", fillcolor="#FFFFFF", fontname="DejaVu Sans", fontsize=12, fontcolor="#183A4B", margin="0.17,0.14"];
+edge [color="#6D8896", fontname="DejaVu Sans", fontsize=9, fontcolor="#476270", arrowsize=0.75, penwidth=1.35];
+graph [rankdir=TB, label="DineSync AI  |  System architecture
+Browser-based restaurant management • shared SQLite persistence"];
+node [width=2.8];
+subgraph cluster_users { label="Users / presentation layer"; fontname="DejaVu Sans"; fontsize=13; fontcolor="#35596C"; color="#C6DCE3"; style="rounded"; bgcolor="#EAF3F6"; margin=18;
+{rank=same;
+customer [label="Customer browser
+QR • menu • track • feedback"];
+admin [label="Admin browser
+Configure • manage • analyze"];
+kitchen [label="Kitchen + waiter browsers
+Prepare • ready • serve"];
+cashier [label="Cashier browser
+Settle • receipt"];
+}}
+subgraph cluster_web {label=""; color="#BBD4DD"; style="rounded"; bgcolor="#EEF7F8"; margin=18; fontname="DejaVu Sans"; fontsize=13; fontcolor="#35596C";
+gateway [label="PythonAnywhere HTTPS / WSGI
+wsgi_entry.py", fillcolor="#DCEEF0",width=4.4];
+web [label="Flask application (app.py)
+Routing • Jinja2 HTML • JSON APIs
+Account authentication + session security", fillcolor="#184C58", color="#184C58", fontcolor="white", width=4.4];
+gateway -> web;
+}
+customer -> gateway; admin -> gateway; kitchen -> gateway; cashier -> gateway;
+subgraph cluster_logic { label="Business logic (Python modules)"; color="#BBD4DD"; style="rounded"; bgcolor="#FFFFFF"; margin=20; fontname="DejaVu Sans"; fontsize=13; fontcolor="#35596C";
+{rank=same;
+ordering [label="Dining operations
+QR • menu • orders • live overview", fillcolor="#DAF2E9", color="#81C4AA"];
+billing [label="Billing + feedback
+Settlement • receipts • ratings", fillcolor="#DAF2E9", color="#81C4AA"];
+inventory [label="Inventory
+Recipes • stock • movements", fillcolor="#DAF2E9", color="#81C4AA"];
+intelligence [label="Decision support
+Analytics • recommendations • forecast", fillcolor="#DAF2E9", color="#81C4AA"];
+}
+}
+web -> ordering; web -> billing; web -> inventory; web -> intelligence;
+subgraph cluster_storage { label="Data and assets"; color="#BBD4DD"; style="rounded"; bgcolor="#EAF3F6"; margin=18; fontname="DejaVu Sans"; fontsize=13; fontcolor="#35596C";
+{rank=same;
+assets [label="Static files
+CSS • JS • images", width=2.4];
+database [shape=cylinder, label="SQLite restaurant.db
+15 application tables", fillcolor="#184C58", fontcolor="white", color="#184C58", width=3.1];
+backup [label="Private database backups
+Manual snapshots", width=2.4];
+}
+database -> backup [label="backup", constraint=false];
+}
+ordering -> database [label="read / write"];
+billing -> database [label="read / write"];
+inventory -> database [label="read / write"];
+intelligence -> database [label="read history"];
+web -> assets [style=dashed,label="serve assets",constraint=false];
+}

@@ -66,6 +66,14 @@
 {% endif %}
 
 
+{% if auto_qr %}
+<div class="management-message">
+    Automatic activation is ON. Available tables open after a valid QR scan and customer sign-in.
+    Payment settlement releases the table. Manual controls remain available.
+    Closing a session does not block a future QR check-in.
+</div>
+{% endif %}
+
 <div class="qr-grid">
 
     {% for table in tables %}
@@ -80,7 +88,7 @@
             <span class="qr-status
                 {{ 'is-active' if table.active_session else '' }}">
 
-                {{ 'Active' if table.active_session else 'Closed' }}
+                {{ 'Active' if table.active_session else ('Available' if auto_qr else 'Closed') }}
 
             </span>
 

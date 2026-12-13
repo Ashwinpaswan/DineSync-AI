@@ -1,0 +1,34 @@
+digraph ERD {
+graph [bgcolor="#F6FAFC", fontname="DejaVu Sans", fontsize=22, fontcolor="#143148", pad=0.35, nodesep=0.45, ranksep=0.6, dpi=160, labelloc=t, labeljust=l];
+node [shape=box, style="rounded,filled", color="#B8CDD5", fillcolor="#FFFFFF", fontname="DejaVu Sans", fontsize=12, fontcolor="#183A4B", margin="0.17,0.14"];
+edge [color="#6D8896", fontname="DejaVu Sans", fontsize=9, fontcolor="#476270", arrowsize=0.75, penwidth=1.35];
+graph [rankdir=TB, label="DineSync AI  |  Ordering, billing and feedback ERD
+Logical relations shown as dashed links. PK = primary key • UQ = unique"];
+users [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>users</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">UQ email</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">name, password hash, avatar</TD></TR></TABLE>>];
+staff [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>staff</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">UQ email</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">name, password hash, role</TD></TR></TABLE>>];
+tables [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>dining_tables</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK number</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">UQ qr_token</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">active_session (nullable)</TD></TR></TABLE>>];
+orders [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>food_orders</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">customer_id, table_number</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">dining_session, total</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status, instructions</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at, estimated_ready_at</TD></TR></TABLE>>];
+bills [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>restaurant_bills</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">UQ (table_number, dining_session)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">cashier_id, cashier_name</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">total, payment_method</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">split_count, paid_at</TD></TR></TABLE>>];
+items [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>food_order_items</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">order_id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">food_name, quantity, price</TD></TR></TABLE>>];
+billitems [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>restaurant_bill_items</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">bill_id, order_id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">food_name, quantity, price</TD></TR></TABLE>>];
+feedback [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>order_feedback</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK order_id</TD></TR><TR><TD ALIGN="LEFT">customer_id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">food_rating, service_rating</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">comment, submitted_at</TD></TR></TABLE>>];
+dish [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>dish_feedback</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK (order_id, order_item_id)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">dish_name, rating</TD></TR></TABLE>>];
+{rank=same; users; tables; staff;}
+{rank=same; orders; bills;}
+{rank=same; items; feedback; billitems;}
+{rank=same; dish;}
+users -> orders [label="1 : many", style=dashed, color="#78929D", arrowhead=vee];
+tables -> orders [label="1 : many", style=dashed, color="#78929D", arrowhead=vee];
+tables -> bills [label="1 : many", style=dashed, color="#78929D", arrowhead=vee];
+staff -> bills [label="1 : many", style=dashed, color="#78929D", arrowhead=vee];
+orders -> items [label="1 : many", style=dashed, color="#78929D", arrowhead=vee];
+orders -> billitems [label="1 : many", style=dashed, color="#78929D", arrowhead=vee];
+bills -> billitems [label="1 : many", style=dashed, color="#78929D", arrowhead=vee];
+orders -> feedback [label="1 : 0..1", style=dashed, color="#78929D", arrowhead=vee];
+feedback -> dish [label="1 : many", style=dashed, color="#78929D", arrowhead=vee];
+items -> dish [label="1 : 0..1*", style=dashed, color="#78929D", arrowhead=vee];
+legend [shape=note, fontsize=9, label="* Order-item ID represents the dish group.
+The session pairs orders with one bill;
+feedback customer_id also refers to users.
+Menu names/prices are historical snapshots.", color="#CBDCE3", fillcolor="#EEF6F8"]; {rank=same; dish; legend;}
+}

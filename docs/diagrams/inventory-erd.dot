@@ -1,0 +1,26 @@
+digraph ERD {
+graph [bgcolor="#F6FAFC", fontname="DejaVu Sans", fontsize=22, fontcolor="#143148", pad=0.35, nodesep=0.45, ranksep=0.6, dpi=160, labelloc=t, labeljust=l];
+node [shape=box, style="rounded,filled", color="#B8CDD5", fillcolor="#FFFFFF", fontname="DejaVu Sans", fontsize=12, fontcolor="#183A4B", margin="0.17,0.14"];
+edge [color="#6D8896", fontname="DejaVu Sans", fontsize=9, fontcolor="#476270", arrowsize=0.75, penwidth=1.35];
+graph [rankdir=TB, label="DineSync AI  |  Inventory and supporting records ERD
+Solid green = declared SQL reference • dashed = logical link"];
+menu [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>food_menu</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">name, category, price</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">food_type, prep_time</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">image, available</TD></TR></TABLE>>];
+ingredients [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>inventory_ingredients</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id, UQ name</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">unit, stock, low_threshold</TD></TR></TABLE>>];
+recipes [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>inventory_recipes</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK/FK menu_id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK/FK ingredient_id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">quantity per dish</TD></TR></TABLE>>];
+moves [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>inventory_movements</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id, FK ingredient_id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">delta, stock_after</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">reason, note, created_at</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">order_id, staff_id (nullable)</TD></TR></TABLE>>];
+orders [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>food_orders (reference)</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">See ordering ERD</TD></TR></TABLE>>];
+staff [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>staff (reference)</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">See ordering ERD</TD></TR></TABLE>>];
+mobile [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>mobile_users</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id, UQ phone</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">name, avatar</TD></TR></TABLE>>];
+limits [shape=plain, label=<<TABLE BORDER="1" COLOR="#B7CED7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#184C58" ALIGN="LEFT"><FONT COLOR="white"><B>security_login_limits</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK key</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">count, expires</TD></TR></TABLE>>];
+{rank=same; menu; ingredients; orders; staff;}
+{rank=same; recipes; moves;}
+{rank=same; mobile; limits;}
+menu -> recipes [label="1 : many", style=solid, color="#358369", arrowhead=vee];
+ingredients -> recipes [label="1 : many", style=solid, color="#358369", arrowhead=vee];
+ingredients -> moves [label="1 : many", style=solid, color="#358369", arrowhead=vee];
+orders -> moves [label="1 : many (optional)", style=dashed, color="#78929D", arrowhead=vee];
+staff -> moves [label="1 : many (optional)", style=dashed, color="#78929D", arrowhead=vee];
+group [shape=note, label="Standalone supporting tables:
+Mobile login is development-only;
+rate-limit keys are not account foreign keys.", fontsize=10, fillcolor="#EEF6F8"]; {rank=same; mobile; limits; group;} moves -> mobile [style=invis]; recipes -> limits [style=invis];
+}
