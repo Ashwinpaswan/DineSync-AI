@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Mobile Login | DineSync AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="female auth-page">
+
+    <div class="auth-card">
+
+        <h2>🍴 DineSync AI</h2>
+
+        <div class="login-characters">
+
+            <img class="floating"
+                 src="{{ url_for('static', filename='images/male-avatar.png') }}"
+                 alt="Male character">
+
+            <img class="floating delay"
+                 src="{{ url_for('static', filename='images/female-avatar.png') }}"
+                 alt="Female character">
+
+        </div>
+
+        {% if error %}
+
+            <div class="error">{{ error }}</div>
+
+        {% endif %}
+
+
+        {% if step == "phone" %}
+
+            <h1>Welcome Back!</h1>
+
+            <p>Login with your mobile number.</p>
+
+            <form method="POST"
+                  action="{{ url_for('mobile_login') }}">
+
+                <label>Mobile Number</label>
+
+                <div class="phone-input">
+
+                    <span>🇮🇳 +91</span>
+
+                    <input type="tel"
+                           name="phone"
+                           placeholder="Enter mobile number"
+                           maxlength="10"
+                           pattern="[6-9][0-9]{9}"
+                           required>
+
+                </div>
+
+                <button class="btn primary full">
+                    Send OTP →
+                </button>
+
+            </form>
+
+            <p class="bottom-text">
+                <a href="/login">
+                    Login with Email
+                </a>
+            </p>
+
+        {% else %}
+
+            <h1>Verify OTP</h1>
+
+            <p>Mobile Number: +91 {{ phone }}</p>
+
+            <form method="POST"
+                  action="{{ url_for('verify_otp') }}">
+
+                <label>Enter 6-digit OTP</label>
+
+                <input class="otp-input"
+                       type="text"
+                       name="otp"
+                       inputmode="numeric"
+                       autocomplete="one-time-code"
+                       maxlength="6"
+                       pattern="[0-9]{6}"
+                       placeholder="000000"
+                       required>
+
+                <button class="btn primary full">
+                    Verify & Continue →
+                </button>
+
+            </form>
+
+            <p class="bottom-text">
+
+                <a href="/mobile-login">
+                    Change Number / Request OTP
+                </a>
+
+            </p>
+
+        {% endif %}
+
+        <a href="/">← Back to Home</a>
+
+    </div>
+
+</body>
+</html>

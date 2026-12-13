@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Admin Dashboard{% endblock %} | DineSync AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="management-ui">
+
+    <div class="management-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="management-sidebar">
+
+            <div class="management-brand">
+                🍴 DineSync AI
+            </div>
+
+            <span class="management-tag">
+                MANAGEMENT PORTAL
+            </span>
+
+            <nav class="management-nav">
+
+                {% if session.get('staff_role') == 'admin' %}
+
+                <a href="{{ url_for('admin_dashboard') }}">
+                    ◈ Overview
+                </a>
+
+                <a href="{{ url_for('admin_dashboard') }}#staff-section">
+                    👥 Staff Management
+                </a>
+
+                <a href="{{ url_for('admin_tables') }}">
+                    ▦ Tables & QR
+                </a>
+                <a href="{{ url_for('admin_menu') }}">
+                     🍔 Food Menu</a>
+                <a href="{{ url_for('admin_inventory') }}">
+    📦 Inventory Management
+</a>
+
+<a href="{{ url_for('admin_analytics') }}">
+    📊 Analytics & Reports
+</a>
+
+                    <a href="{{ url_for('admin_feedback') }}">
+                    ⭐ Customer Feedback
+                </a>
+
+                    <a href="{{ url_for('admin_forecast') }}" aria-current="{{ 'page' if request.endpoint == 'admin_forecast' else 'false' }}">
+                    📈 AI Sales Forecast
+                </a>
+
+                    <a href="{{ url_for('admin_security') }}" aria-current="{{ 'page' if request.endpoint == 'admin_security' else 'false' }}">
+                    🛡 Security &amp; Backup
+                </a>
+
+                {% endif %}
+
+                {% if session.get('staff_role') in ['admin', 'kitchen'] %}
+
+                <a href="{{ url_for('kitchen_dashboard') }}">
+                    👨‍🍳 Kitchen
+                </a>
+
+                {% endif %}
+
+                {% if session.get('staff_role') in ['admin', 'waiter'] %}
+
+                <a href="{{ url_for('waiter_dashboard') }}">
+                    🍽 Waiter
+                </a>
+
+                {% endif %}
+
+                {% if session.get('staff_role') in ['admin', 'cashier'] %}
+
+                <a href="{{ url_for('cashier_dashboard') }}">
+                    💳 Cashier
+                </a>
+
+                {% endif %}
+
+            </nav>
+
+            <div class="management-sidebar-bottom">
+
+                <p>{{ name }}</p>
+
+                <span>
+                    {{ session.get('staff_role', '') | title }}
+                </span>
+
+                <form method="POST"
+                      action="{{ url_for('staff_logout') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ session.get('staff_csrf', '') }}">
+
+                    <button class="management-button">
+                        Logout →
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="management-main">
+
+            <header class="management-header">
+
+                <div>
+
+                    <span class="management-tag">
+                        DINESYNC WORKSPACE
+                    </span>
+
+                    <h2>
+                        {% block heading %}
+                        Admin Overview
+                        {% endblock %}
+                    </h2>
+
+                </div>
+
+                <div class="management-status">
+                    ● System Online
+                </div>
+
+            </header>
+
+
+            {% block content %}
+
+            <!-- WELCOME BANNER -->
+
+            <section class="management-hero">
+
+                <div>
+
+                    <span class="management-tag">
+                        YOUR RESTAURANT, SIMPLIFIED
+                    </span>
+
+                    <h1>Welcome, {{ name }}! 👋</h1>
+
+                    <p>
+                        Manage your restaurant operations
+                        from one powerful dashboard.
+                    </p>
+
+                    <a class="management-button"
+                       href="#staff-section">
+
+                        Manage Your Team →
+
+                    </a>
+
+                </div>
+
+                <img class="management-avatar"
+                     src="{{ url_for('static', filename='images/male-avatar.png') }}"
+                     alt="Admin character">
+
+            </section>
+
+
+            <!-- STATISTICS -->
+
+            <section class="management-stats">
+
+                <article class="management-stat">
+
+                    <span class="stat-icon">💰</span>
+
+                    <p>Total Revenue</p>
+
+                    <h2>—</h2>
+
+                    <small>Billing integration pending</small>
+
+                </article>
+
+                <article class="management-stat">
+
+                    <span class="stat-icon">🛍</span>
+
+                    <p>Total Orders</p>
+
+                    <h2>—</h2>
+
+                    <small>Order module pending</small>
+
+                </article>
+
+                <article class="management-stat">
+
+                    <span class="stat-icon">👥</span>
+
+                    <p>Customer Accounts</p>
+
+                    <h2>{{ customer_count }}</h2>
+
+                    <small>Registered accounts</small>
+
+                </article>
+
+                <article class="management-stat">
+
+                    <span class="stat-icon">👨‍🍳</span>
+
+                    <p>Staff Accounts</p>
+
+                    <h2>{{ staff_count }}</h2>
+
+                    <small>Registered team members</small>
+
+                </article>
+
+            </section>
+
+
+            <!-- TABLE MANAGEMENT -->
+
+            <section class="management-panel" id="table-section">
+    <style>
+      #table-section .overview-table-summary{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+      #table-section .overview-count{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #96b6cb40;border-radius:20px;color:#c3d9e4;background:#294255;font-size:12px;font-weight:700}
+      #table-section .overview-count.active{color:#9cf0c8;background:#24534b;border-color:#76dab966}
+      #table-section .management-table-card{position:relative;overflow:hidden;border:1px solid #8bb1c63a;transition:background .25s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:132px}
+      #table-section .management-table-card.is-active{background:linear-gradient(145deg,#285c55,#1d3e49);border-color:#80e5bd;box-shadow:0 0 18px #74d8af29,inset 0 1px 0 #bdf4d626}
+      #table-section .overview-state{display:inline-flex;align-items:center;gap:6px;border-radius:20px;background:#173343;color:#bfd4df;padding:5px 10px;font-size:12px;font-weight:750}
+      #table-section .is-active .overview-state{background:#98e6c7;color:#123f34}
+      #table-section .overview-dot{width:8px;height:8px;border-radius:50%;background:#9db8c6}
+      #table-section .is-active .overview-dot{background:#19734f;box-shadow:0 0 0 3px #19734f26}
+      #table-section .overview-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+      #table-section .overview-live{font-size:12px;color:#a9cbd4}
+      #table-section .overview-live[data-error=true]{color:#ffd7a1}
+      @media(max-width:640px){ #table-section .management-tables{grid-template-columns:repeat(2,minmax(0,1fr))}#table-section .management-table-card{min-height:110px}}
+    </style>
+    <div class="panel-heading">
+        <div>
+            <h2>Restaurant Tables</h2>
+            <p>Live QR dining-session status</p>
+            <div class="overview-table-summary" aria-live="polite">
+                <span class="overview-count active"><strong id="overview-active">{{ overview_tables.active }}</strong> Active</span>
+                <span class="overview-count"><strong id="overview-available">{{ overview_tables.available }}</strong> Available</span>
+                <span class="overview-count"><strong id="overview-total">{{ overview_tables.total }}</strong> Total</span>
+            </div>
+        </div>
+        <span class="management-tag">LIVE TABLE STATUS</span>
+    </div>
+    <div class="management-tables" id="overview-tables">
+      {% for table in overview_tables.tables %}
+        <article class="management-table-card{% if table.active %} is-active{% endif %}" data-table="{{ table.number }}">
+            <span aria-hidden="true">🍽️</span>
+            <h3>Table {{ table.number }}</h3>
+            <small class="overview-state"><i class="overview-dot" aria-hidden="true"></i><span class="overview-state-label">{{ 'Active' if table.active else 'Available' }}</span></small>
+        </article>
+      {% else %}
+        <p>No configured tables found.</p>
+      {% endfor %}
+    </div>
+    <div class="overview-actions">
+        <a class="management-button" href="{{ url_for('admin_tables') }}">Manage Tables &amp; QR →</a>
+        <span class="overview-live" id="overview-live">● Live status · updates every 5 seconds</span>
+    </div>
+    <script>
+    (() => {
+        const url = {{ url_for('overview_table_status')|tojson }};
+        const cards = document.querySelectorAll('#overview-tables [data-table]');
+        const status = document.getElementById('overview-live');
+        let busy = false;
+        async function update(){
+            if (busy || document.hidden) return;
+            busy = true;
+            try {
+                const res = await fetch(url, {cache:'no-store', headers:{Accept:'application/json'}});
+                if (!res.ok || res.redirected || !(res.headers.get('content-type') || '').includes('application/json')) throw new Error('No live data');
+                const data = await res.json();
+                const states = new Map(data.tables.map(t => [String(t.number),t.active]));
+                cards.forEach(card => {
+                    const active = states.get(card.dataset.table);
+                    if (typeof active !== 'boolean') return;
+                    card.classList.toggle('is-active',active);
+                    card.querySelector('.overview-state-label').textContent = active ? 'Active' : 'Available';
+                });
+                document.getElementById('overview-active').textContent = data.active;
+                document.getElementById('overview-available').textContent = data.available;
+                document.getElementById('overview-total').textContent = data.total;
+                status.textContent = '● Live status · updates every 5 seconds';
+                status.dataset.error = 'false';
+            } catch(err) {
+                status.textContent = 'Connection interrupted · showing last known status';
+                status.dataset.error = 'true';
+            } finally { busy = false; }
+        }
+        update();
+        setInterval(update,5000);
+        document.addEventListener('visibilitychange',update);
+    })();
+    </script>
+</section>
+
+
+            <!-- STAFF MANAGEMENT -->
+
+            <section class="management-panel"
+                     id="staff-section">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <h2>Staff Management</h2>
+
+                        <p>Create and manage restaurant accounts.</p>
+
+                    </div>
+
+                </div>
+
+                {% if message %}
+
+                    <div class="management-message">
+                        {{ message }}
+                    </div>
+
+                {% endif %}
+
+                <form class="management-staff-form"
+                      method="POST"
+                      action="{{ url_for('add_staff') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ session.get('staff_csrf', '') }}">
+
+                    <div>
+
+                        <label>Staff Name</label>
+
+                        <input name="name"
+                               placeholder="Full name"
+                               required>
+
+                    </div>
+
+                    <div>
+
+                        <label>Email</label>
+
+                        <input type="email"
+                               name="email"
+                               placeholder="Email address"
+                               required>
+
+                    </div>
+
+                    <div>
+
+                        <label>Password</label>
+
+                        <input type="password"
+                               name="password"
+                               minlength="8"
+                               placeholder="Minimum 8 characters"
+                               required>
+
+                    </div>
+
+                    <div>
+
+                        <label>Staff Role</label>
+
+                        <select name="role" required>
+
+                            <option value="kitchen">
+                                Kitchen
+                            </option>
+
+                            <option value="waiter">
+                                Waiter
+                            </option>
+
+                            <option value="cashier">
+                                Cashier
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <button class="management-button">
+                        + Create Staff Account
+                    </button>
+
+                </form>
+
+                <div class="management-table-wrapper">
+
+                    <table class="management-data-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for staff in staff_members %}
+
+                            <tr>
+
+                                <td>{{ staff.name }}</td>
+
+                                <td>{{ staff.email }}</td>
+
+                                <td>
+                                    <span class="role-pill">
+                                        {{ staff.role | title }}
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            {% endblock %}
+
+            <footer class="management-footer">
+
+                DineSync AI © 2026 — Smart Restaurant Management
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>

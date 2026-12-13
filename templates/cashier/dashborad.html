@@ -1,0 +1,72 @@
+{% extends "admin/dashboard.html" %}
+
+{% block title %}Cashier Dashboard{% endblock %}
+
+{% block heading %}Billing Workspace{% endblock %}
+
+{% block content %}
+
+<section class="management-hero">
+
+    <div>
+
+        <span class="management-tag">
+            SMART BILLING
+        </span>
+
+        <h1>Hello, {{ name }}! 💳</h1>
+
+        <p>
+            Manage restaurant bills and customer payments.
+        </p>
+
+    </div>
+
+    <img class="management-avatar"
+         src="{{ url_for('static', filename='images/female-avatar.png') }}"
+         alt="Cashier character">
+
+</section>
+
+<div class="management-stats">
+
+    {% for title, icon in [
+        ('Total Collection', '💰'),
+        ('Pending Bills', '🧾'),
+        ('Cash Payments', '💵'),
+        ('Online Payments', '💳')
+    ] %}
+
+    <article class="management-stat">
+
+        <span class="stat-icon">{{ icon }}</span>
+
+        <p>{{ title }}</p>
+
+        <h2>—</h2>
+
+        <small>Billing integration pending</small>
+
+    </article>
+
+    {% endfor %}
+
+</div>
+
+<section class="management-panel">
+
+    <h2>Recent Transactions</h2>
+
+    <div class="management-empty">
+
+        <span>🧾</span>
+
+        <h3>No transactions yet</h3>
+
+        <p>Customer payments will appear here.</p>
+
+    </div>
+
+</section>
+
+{% endblock %}

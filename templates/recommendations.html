@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Food Assistant | DineSync AI</title>
+<style>
+:root{color-scheme:dark;--bg:#101d2c;--card:#1c3044;--teal:#a0edda;--ink:#edf6fb;--muted:#b0c7d6;--line:#8bc9cf33}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#244c54,#101d2c 55%);font:15px/1.5 system-ui,Arial,sans-serif;color:var(--ink)}
+a{color:var(--teal);text-decoration:none}
+.wrap{max-width:1100px;margin:auto;padding:18px 18px 40px}
+.top,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{margin-bottom:16px}
+.brand{font-weight:850;color:var(--teal);font-size:18px}
+.pill{padding:6px 10px;border-radius:30px;background:#79c5bd22;color:var(--teal);font-size:12px;font-weight:750}
+.hero,.panel,.dish{background:linear-gradient(145deg,#284653,#1b2f44);border:1px solid var(--line);box-shadow:0 5px 0 #0b1a2b,0 15px 30px #050e1870;border-radius:20px}
+.hero{position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;min-height:210px;gap:10px;padding:24px;margin-bottom:20px}
+.hero:after{content:"";position:absolute;right:-50px;top:-90px;width:360px;height:360px;border-radius:50%;border:1px solid #b3f9e33b;box-shadow:0 0 0 24px #a7e7d10b,0 0 0 48px #a8ddd10a;z-index:-1}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--teal);font-weight:800}
+h1{font-size:clamp(29px,5vw,44px);line-height:1.1;margin:8px 0 12px;letter-spacing:-1px}
+h2{font-size:21px;margin:0 0 10px}
+h3{margin:0;font-size:17px}
+p{margin:0}
+.muted{color:var(--muted);font-size:13px}
+.mascot{flex:0 1 200px;min-width:90px;display:grid;place-items:center;position:relative;align-self:stretch;margin-left:auto}
+.mascot img{width:100%;height:175px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 10px 10px #071725);animation:float 4s ease-in-out infinite}
+.platform{height:18px;width:85%;position:absolute;bottom:0;border-radius:50%;background:linear-gradient(#afe8db,#368a83);box-shadow:0 5px 0 #20635f;transform:perspective(100px) rotateX(32deg)}
+@keyframes float{50%{transform:translateY(-7px)}}
+.panel{padding:22px;margin-bottom:20px}
+form{margin:18px 0 0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:14px}
+label{display:block;font-weight:650;color:#daecf6;font-size:13px}
+input,select{width:100%;padding:12px;color:var(--ink);background:#11283b;border:1px solid #709ba958;border-radius:10px;font:inherit;margin-top:6px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:15px 0}
+.check input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:#86daca}
+.button{border:none;display:inline-flex;justify-content:center;align-items:center;cursor:pointer;padding:11px 16px;border-radius:11px;color:#133d37;background:linear-gradient(145deg,#a9efdd,#60c2b3);box-shadow:0 3px 0 #3b827a;font:700 14px system-ui;text-align:center}
+.button.secondary{color:var(--teal);background:#1c3649;box-shadow:0 3px 0 #101d2c;border:1px solid var(--line)}
+.button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #a1efdb;outline-offset:3px}
+.plan-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.plan-total{font-size:22px;font-weight:800;color:var(--teal)}
+.plan-note{padding:12px;border-radius:12px;background:#132a3a;margin:10px 0}
+.dishes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr));gap:15px;margin-top:15px}
+.dish{overflow:hidden;display:flex;flex-direction:column}
+.photo{height:158px;width:100%;object-fit:cover;background:#152a3c}
+.no-photo{display:grid;place-items:center;background:radial-gradient(circle,#49777545,#142d40);font-size:48px;height:158px}
+.dish-body{padding:15px;flex:1}
+.price{color:var(--teal);font-size:19px;font-weight:800}
+.reasons{list-style:none;padding:0;margin:10px 0;color:var(--muted);font-size:12px}
+.reasons li{margin:5px 0}
+.reasons li:before{content:"✓ ";color:var(--teal)}
+.warning{background:#8f692334;color:#ffdfaa;border:1px solid #bd945e55;border-radius:10px;padding:12px;margin-top:14px;font-size:13px}
+.footer{margin-top:24px;font-size:12px;color:var(--muted)}
+@media(max-width:500px){.wrap{padding:12px 12px 28px}.hero{min-height:175px;padding:16px}.mascot img{height:141px}.panel{padding:16px}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.button{padding:11px 12px}.dishes{grid-template-columns:1fr 1fr;gap:10px}.dish-body{padding:12px}.photo,.no-photo{height:120px}.dish h3{font-size:14px}.reasons{font-size:11px}}
+@media(max-width:345px){.dishes,.form-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.mascot img{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <span class="brand">🍴 DineSync AI</span>
+    <span class="pill">Table {{ table }} · Connected</span>
+    <a class="button secondary" href="{{ url_for('customer_menu') }}">← Menu</a>
+  </header>
+  <section class="hero">
+    <div>
+      <span class="kicker">PERSONAL FOOD ASSISTANT</span>
+      <h1>What should we eat?</h1>
+      <p>Hello, {{ name }}! Find dishes and group combinations that fit your preferences and budget.</p>
+      <p class="muted" style="margin-top:10px">Local recommendations · Real menu and sales data</p>
+    </div>
+    <div class="mascot" aria-hidden="true"><div class="platform"></div>
+      <img src="{{ url_for('static', filename='images/female-avatar.png' if avatar == 'female' else 'images/male-avatar.png') }}" alt="">
+    </div>
+  </section>
+  <section class="panel">
+    <h2>✨ Build my meal</h2>
+    <p class="muted">Enter your total budget for the whole group. Recommendations never place an order automatically.</p>
+    <form action="{{ url_for('customer_recommendations') }}" method="GET">
+      <div class="form-grid">
+        <label>Group size<select name="people">{% for n in range(1,9) %}<option value="{{ n }}" {% if n == people %}selected{% endif %}>{{ n }} {{ 'guest' if n == 1 else 'guests' }}</option>{% endfor %}</select></label>
+        <label>Total budget (₹)<input type="number" name="budget" min="1" max="100000" value="{{ budget }}" required inputmode="numeric"></label>
+        <label>Food preference<select name="preference">{% for c in choices %}<option value="{{ c }}" {% if c == preference %}selected{% endif %}>{{ {'Any':'Any food','Veg':'Veg only','Non-Veg':'Non-veg only'}[c] }}</option>{% endfor %}</select></label>
+        <label>Max listed prep time (min)<input type="number" name="minutes" min="1" max="180" required value="{{ minutes }}" inputmode="numeric"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="personal" value="yes" {% if use_history %}checked{% endif %}><span>Personalize using my own settled orders from the last 90 days<br><span class="muted">Optional. History stays in the restaurant database.</span></span></label>
+      <button type="submit" class="button">Find My Recommendations →</button>
+    </form>
+    {% if use_history and not has_history %}<p class="muted" style="margin-top:12px">No settled order history yet. Using menu details and recent popularity instead.</p>{% endif %}
+    <p class="warning">Veg/non-veg uses the restaurant's menu labels. For allergies or dietary restrictions, confirm ingredients and cross-contact with staff. Listed preparation times are not guaranteed delivery times.</p>
+  </section>
+  <section class="panel">
+    <div class="row"><h2>🍽 Smart group combo</h2><span class="pill">{{ people }} guest(s) · ₹{{ budget }} budget</span></div>
+    {% if plan %}
+      <p class="muted">One suggested main-menu item per guest. Check portion sizes with restaurant staff.</p>
+      {% for item in plan["items"] %}<div class="row plan-row"><div><b>{{ item.food.name }} × {{ item.quantity }}</b><p class="muted">₹{{ item.food.price }} each</p></div><strong>₹{{ item.subtotal }}</strong></div>{% endfor %}
+      <div class="row plan-row"><strong>Estimated menu total</strong><span class="plan-total">₹{{ plan.total }}</span></div>
+      <div class="plan-note">₹{{ plan.remaining }} remaining in budget · Longest listed prep: {{ plan.prep }} min</div>
+      {% if plan.extras %}<h3 style="margin-top:12px">Optional extras (one each)</h3>
+        {% for f in plan.extras %}<div class="row plan-row"><span>{{ f.name }} × 1</span><strong>₹{{ f.price }}</strong></div>{% endfor %}
+        <div class="row plan-row"><b>Combo + all extras</b><strong class="plan-total">₹{{ plan.total_with_extras }}</strong></div>
+      {% endif %}
+      <p class="muted" style="margin:12px 0">Menu prices only. Check current availability, prices and any applicable charges before ordering.</p>
+    {% else %}
+      <p class="warning">No main-dish combination for {{ people }} guests fits these filters. Try a higher budget, a longer preparation time or another food preference.</p>
+    {% endif %}
+    <a class="button" href="{{ url_for('customer_menu') }}" style="margin-top:12px">Open Menu &amp; Add to Cart →</a>
+  </section>
+  <section class="panel">
+    <div class="row"><h2>⭐ Recommended dishes</h2><span class="pill">Top {{ ranked|length }}</span></div>
+    <p class="muted">Individual options within the budget and selected preferences; ranked with recent sales, optional past orders, price and listed prep time.</p>
+    <div class="dishes">
+      {% for f in ranked %}
+      <article class="dish">
+        {% if f.image %}<img class="photo" src="{{ url_for('static', filename=f.image) }}" alt="{{ f.name }}" loading="lazy">
+        {% else %}<div class="no-photo" aria-hidden="true">🍽</div>{% endif %}
+        <div class="dish-body">
+          <div class="row"><span class="pill">{{ f.food_type }}</span><span class="muted">{{ f.prep_time }} min</span></div>
+          <h3 style="margin:10px 0 4px">{{ f.name }}</h3>
+          <span class="muted">{{ f.category }}</span>
+          <p class="price">₹{{ f.price }}</p>
+          <ul class="reasons">{% for reason in f.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+        </div>
+      </article>
+      {% else %}<p class="warning">No available dishes match the selected filters.</p>{% endfor %}
+    </div>
+  </section>
+  <div class="actions">
+    <a class="button secondary" href="{{ url_for('customer_menu') }}">← Back to Food Menu</a>
+    <a class="button secondary" href="{{ url_for('track_orders') }}">Track My Orders →</a>
+  </div>
+  <p class="footer">DineSync AI · Explainable recommendation scoring, not a trained language model or medical advice. No external API or payment required.</p>
+</main>
+</body>
+</html>

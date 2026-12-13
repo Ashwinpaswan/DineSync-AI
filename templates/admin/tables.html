@@ -1,0 +1,158 @@
+{% extends "admin/dashboard.html" %}
+
+{% block title %}Table & QR Management{% endblock %}
+
+{% block heading %}Tables & QR Management{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='qr.css') }}">
+
+<section class="management-hero qr-hero">
+
+    <div>
+
+        <span class="management-tag">
+            SCAN · SIGN IN · DINE
+        </span>
+
+        <h1>Every Table, Connected.</h1>
+
+        <p>
+            Manage restaurant tables and generate
+            smart QR codes for your customers.
+        </p>
+
+        <a class="management-button"
+           href="{{ url_for('admin_dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+        {% if base_url %}
+
+        <button class="management-button"
+                type="button"
+                onclick="window.print()">
+            🖨 Print All QR Codes
+        </button>
+
+        {% endif %}
+
+    </div>
+
+    <img class="management-avatar"
+         src="{{ url_for('static', filename='images/male-avatar.png') }}"
+         alt="DineSync Character">
+
+</section>
+
+
+{% if not base_url %}
+
+<div class="management-message">
+
+    QR_BASE_URL is missing.
+    Please configure your .env file.
+
+</div>
+
+{% else %}
+
+<p class="qr-address">
+    Server Address: {{ base_url }}
+</p>
+
+{% endif %}
+
+
+<div class="qr-grid">
+
+    {% for table in tables %}
+
+    <article class="management-panel qr-card"
+             style="--delay: {{ loop.index0 * 65 }}ms">
+
+        <div class="qr-card-heading">
+
+            <h2>Table {{ "%02d"|format(table.number) }}</h2>
+
+            <span class="qr-status
+                {{ 'is-active' if table.active_session else '' }}">
+
+                {{ 'Active' if table.active_session else 'Closed' }}
+
+            </span>
+
+        </div>
+
+
+        {% if base_url %}
+
+        <img class="qr-code-image"
+             src="{{ url_for('table_qr', number=table.number) }}"
+             alt="QR Code for Table {{ table.number }}">
+
+        <p class="qr-scan-label">
+            Scan to start dining
+        </p>
+
+        <div class="qr-controls">
+
+            <a class="management-button"
+               href="{{ url_for('table_qr', number=table.number, download=1) }}">
+
+                ↓ Download QR
+
+            </a>
+
+        </div>
+
+        {% else %}
+
+        <div class="qr-placeholder">
+            QR Setup Pending
+        </div>
+
+        {% endif %}
+
+
+        <form class="qr-controls"
+              method="POST"
+              action="{{ url_for('change_table_session', number=table.number) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ session.get('staff_csrf', '') }}">
+
+            {% if table.active_session %}
+
+            <button class="management-button qr-close"
+                    name="action"
+                    value="close">
+
+                Close Session
+
+            </button>
+
+            {% else %}
+
+            <button class="management-button"
+                    name="action"
+                    value="open">
+
+                Activate Table
+
+            </button>
+
+            {% endif %}
+
+        </form>
+
+    </article>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

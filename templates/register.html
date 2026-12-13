@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | DineSync AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="female auth-page">
+
+    <div class="auth-card">
+
+        <h2>🍴 DineSync AI</h2>
+        <h1>Create Account</h1>
+        <p>Choose your personalized dining experience.</p>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+
+            <label>Full Name</label>
+            <input type="text" name="name"
+                   placeholder="Enter your name" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Minimum 8 characters"
+                   minlength="8" required>
+
+            <h3>Choose Your Character</h3>
+
+            <div class="avatar-options">
+
+                <label class="avatar-option">
+                    <input type="radio" name="avatar"
+                           value="male" checked
+                           onchange="changeTheme('male')">
+
+                    <img src="{{ url_for('static', filename='images/male-avatar.png') }}"
+                         alt="Male avatar">
+
+                    <span>Male</span>
+                </label>
+
+                <label class="avatar-option">
+                    <input type="radio" name="avatar"
+                           value="female"
+                           onchange="changeTheme('female')">
+
+                    <img src="{{ url_for('static', filename='images/female-avatar.png') }}"
+                         alt="Female avatar">
+
+                    <span>Female</span>
+                </label>
+
+            </div>
+
+            <button type="submit" class="btn primary full">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="bottom-text">
+            Already have an account?
+            <a href="/login">Login</a>
+        </p>
+
+        <a href="/">← Back to Home</a>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

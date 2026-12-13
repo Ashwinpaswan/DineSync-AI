@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Dashboard | DineSync AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,Arial,sans-serif;color:var(--text);background:radial-gradient(ellipse at 85% 0%,var(--glow),transparent 45%),var(--bg);--bg:#101c2b;--panel:#20374b;--high:#2d4a59;--text:#f1f8fc;--muted:#b7ccd8;--accent:#89dec8;--light:#c5f6e4;--edge:#102737;--glow:#2b616b;--shadow:#0007;--button:#163e39}
+body.female{--bg:#fff4ee;--panel:#fff9f4;--high:#ffe1d8;--text:#50343d;--muted:#83636d;--accent:#ebb0b2;--light:#ffe4d6;--edge:#e3c2b8;--glow:#f4c1bc;--shadow:#aa6a622d;--button:#6a4049}
+main{width:min(870px,calc(100% - 32px));margin:26px auto}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;font-weight:800;letter-spacing:.3px}
+.brand span{color:var(--muted);font-size:12px}
+form{margin:0}
+button,a{font:inherit}
+.logout{color:var(--text);background:var(--panel);border:1px solid var(--high);border-radius:12px;padding:9px 13px;cursor:pointer}
+.hero{position:relative;display:flex;align-items:center;overflow:hidden;isolation:isolate;padding:28px;border-radius:26px;min-height:280px;background:linear-gradient(135deg,var(--high),var(--panel));box-shadow:inset 0 1px 0 #fff2,0 5px 0 var(--edge),0 16px 27px var(--shadow)}
+.hero:before{content:"";position:absolute;right:-65px;top:-70px;width:320px;height:320px;border-radius:50%;border:1px solid #ffffff26;box-shadow:0 0 0 24px #ffffff09,0 0 0 50px #ffffff07;z-index:-1}
+.copy{flex:1;min-width:0}
+.eyebrow{font-weight:750;letter-spacing:2px;font-size:11px;color:var(--muted)}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.14;margin:12px 0}
+p{line-height:1.6;color:var(--muted);margin:8px 0}
+.avatar{position:relative;flex:0 0 30%;min-width:110px;display:grid;place-items:center}
+.avatar img{width:100%;height:226px;object-fit:contain;z-index:1;filter:drop-shadow(0 12px 12px var(--shadow));animation:float 4s ease-in-out infinite}
+.platform{position:absolute;bottom:0;width:90%;height:25px;border-radius:50%;background:linear-gradient(var(--light),var(--accent));box-shadow:0 4px 0 var(--edge);transform:perspective(150px) rotateX(36deg);opacity:.8}
+@keyframes float{50%{transform:translateY(-8px)}}
+.notice{margin:24px 0 18px;padding:17px;border-radius:18px;border:1px solid var(--high);background:var(--panel);box-shadow:0 4px 0 var(--edge);display:flex;align-items:center;gap:12px}
+.notice-icon{font-size:28px}
+.notice p{margin:3px 0;font-size:14px}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.tile{text-decoration:none;color:var(--text);background:linear-gradient(145deg,var(--high),var(--panel));padding:20px;border-radius:19px;border:1px solid var(--high);box-shadow:inset 0 1px 0 #fff2,0 5px 0 var(--edge),0 10px 16px var(--shadow);transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;gap:8px}
+.tile:hover{transform:translateY(-3px)}
+.tile:active{transform:translateY(3px)}
+.tile:focus-visible,.logout:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.tile b{font-size:18px}.tile span{color:var(--muted);font-size:13px;line-height:1.4}.tile .symbol{font-size:26px}
+.tile.primary{background:linear-gradient(145deg,var(--light),var(--accent));color:var(--button)}
+.tile.primary span{color:var(--button)}
+footer{text-align:center;font-size:12px;color:var(--muted);margin:26px 0}
+@media(max-width:480px){main{margin:15px auto}.hero{padding:18px;min-height:220px}.avatar{flex-basis:29%;min-width:85px}.avatar img{height:165px}nav{gap:10px}.tile{padding:16px}.tile b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.avatar img{animation:none}.tile{transition:none}}
+</style>
+</head>
+<body class="{{ 'female' if avatar == 'female' else 'male' }}">
+<main>
+    <header class="brand">
+        <div>🍴 DineSync AI<br><span>YOUR SMART DINING EXPERIENCE</span></div>
+        <form method="POST" action="{{ url_for('logout') }}">
+            <button type="submit" class="logout">Logout →</button>
+        </form>
+    </header>
+    <section class="hero">
+        <div class="copy">
+            <span class="eyebrow">WELCOME TO DINESYNC AI</span>
+            <h1>Hi, {{ name }}! 👋</h1>
+            <p>Choose your table, order your favourite food and follow your order live.</p>
+        </div>
+        <div class="avatar" aria-hidden="true">
+            <div class="platform"></div>
+            <img src="{{ url_for('static', filename='images/' + ('female-avatar.png' if avatar == 'female' else 'male-avatar.png')) }}" alt="">
+        </div>
+    </section>
+    <section class="notice">
+        <div class="notice-icon">▦</div>
+        <div>
+            <strong>Start by scanning your table QR</strong>
+            <p>The restaurant's active table QR unlocks the menu and your live order tracking. Scan it with your phone camera.</p>
+        </div>
+    </section>
+    <nav aria-label="Customer navigation">
+        <a class="tile" href="{{ url_for('dashboard') }}">
+            <span class="symbol">🏠</span>
+            <b>Dashboard</b>
+            <span>Return to your welcome page</span>
+        </a>
+        <a class="tile primary" href="{{ url_for('customer_menu') }}">
+            <span class="symbol">🍔</span>
+            <b>Food Menu</b>
+            <span>Browse dishes and add to cart after scanning your table QR</span>
+        </a>
+        <a class="tile" href="{{ url_for('track_orders') }}">
+            <span class="symbol">📋</span>
+            <b>Track My Orders</b>
+            <span>View preparation, ready and served status for your table session</span>
+        </a>
+        <a class="tile" href="{{ url_for('table_login') }}">
+            <span class="symbol">▦</span>
+            <b>Tables &amp; QR</b>
+            <span>Start your dining session with a valid table QR</span>
+        </a>
+        <a class="tile" href="{{ url_for('customer_feedback') }}">
+            <span class="symbol">⭐</span>
+            <b>Rate Your Food</b>
+            <span>Review your served orders, even after payment</span>
+        </a>
+    </nav>
+    <footer>DineSync AI — Smart Restaurant Management</footer>
+</main>
+</body>
+</html>

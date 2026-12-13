@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rate Your Food | DineSync AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:16px system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 90% 0%,var(--glow),transparent 48%),var(--bg);--bg:#101c2b;--panel:#1e3548;--hi:#294c58;--ink:#edf8fc;--muted:#b4cbd9;--line:#527484;--edge:#0d2131;--accent:#8cdec8;--button:#103b35;--glow:#315f66}
+body.female{--bg:#fff4ee;--panel:#fff9f5;--hi:#ffdfd4;--ink:#55333f;--muted:#86616a;--line:#dfb9b7;--edge:#dfc3b8;--accent:#e9b0b6;--button:#583844;--glow:#f5c5c0}
+main{width:min(820px,calc(100% - 28px));margin:24px auto}h1,h2,h3,p{margin:0}p{line-height:1.5;color:var(--muted)}.hero,.card{border:1px solid var(--line);border-radius:22px;background:linear-gradient(140deg,var(--hi),var(--panel));box-shadow:0 5px 0 var(--edge),0 15px 25px #0002;overflow:hidden;margin-bottom:18px;padding:22px}
+.hero{display:flex;align-items:center;gap:8px;min-height:210px}.hero>div:first-child{flex:1;min-width:0}.hero h1{font-size:clamp(25px,5vw,38px);line-height:1.08;margin:12px 0}.tag{color:var(--accent);letter-spacing:1.5px;font-size:11px;font-weight:800}.mascot{position:relative;flex:0 0 29%;min-width:84px;max-width:190px;display:grid;place-items:center}.mascot img{width:100%;height:180px;object-fit:contain;z-index:1;filter:drop-shadow(0 10px 9px #0005);animation:float 4s ease-in-out infinite}.platform{position:absolute;bottom:0;width:90%;height:22px;background:var(--accent);border-radius:50%;transform:perspective(120px) rotateX(35deg);box-shadow:0 4px 0 var(--edge)}@keyframes float{50%{transform:translateY(-8px)}}
+a,button{display:inline-block;text-decoration:none;color:var(--button);font-weight:800;background:var(--accent);border:0;border-radius:12px;padding:11px 15px;cursor:pointer;font:inherit;font-weight:750;box-shadow:0 3px 0 var(--edge)}.nav{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}.nav a{font-size:13px}.card h2{font-size:21px;margin-bottom:6px}.card h3{font-size:15px;margin-bottom:5px}.sub{font-size:13px;margin-bottom:15px}.rating{border:0;padding:10px 0 16px;margin:0;min-width:0;border-bottom:1px solid var(--line)}legend{font-size:15px;font-weight:700;padding:0;padding-top:12px}.stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:7px}.stars label{position:relative;cursor:pointer;min-width:0}.stars input{position:absolute;opacity:0;width:1px;height:1px}.stars span{display:block;text-align:center;padding:9px 3px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--panel);font-size:14px;white-space:nowrap}.stars input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--button);font-weight:800}.stars input:focus-visible+span,a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+textarea{width:100%;resize:vertical;min-height:95px;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin:8px 0 14px}textarea::placeholder{color:var(--muted)}.comment{display:block;margin-top:18px;font-weight:700}button{width:100%}.notice{padding:14px;border-radius:12px;margin-bottom:18px;border:1px solid var(--accent);background:var(--panel)}.notice.bad{border-color:#dc806e}.score{color:var(--accent);font-weight:800}.dishline{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.reviewtext{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}footer{color:var(--muted);text-align:center;font-size:12px;padding:12px 0}@media(max-width:420px){.hero,.card{padding:16px}.mascot img{height:135px}.stars span{font-size:12px;padding:10px 1px}}@media(prefers-reduced-motion:reduce){.mascot img{animation:none}}
+</style>
+</head>
+<body class="{{ 'female' if avatar == 'female' else 'male' }}">
+<main>
+<nav class="nav"><a href="{{ url_for('dashboard') }}">← Dashboard</a><a href="{{ url_for('track_orders') }}">Track Orders</a></nav>
+<header class="hero"><div><span class="tag">DINESYNC AI • YOUR EXPERIENCE</span><h1>How was your meal?</h1><p>Hi, {{ name }}! Tell us what you loved and what we can improve.</p></div><div class="mascot" aria-hidden="true"><div class="platform"></div><img src="{{ url_for('static',filename='images/' + ('female-avatar.png' if avatar == 'female' else 'male-avatar.png')) }}" alt=""></div></header>
+{% if error %}<div class="notice bad" role="alert">{{ error }}</div>{% elif saved %}<div class="notice" role="status">✓ Thank you! Your feedback has been saved.</div>{% elif already %}<div class="notice" role="status">You have already rated this order.</div>{% endif %}
+<p class="sub">Only served orders can be rated, once per order. You can review even after payment using your own email account.</p>
+{% macro stars(field, label) %}
+<fieldset class="rating"><legend>{{ label }}</legend><div class="stars">
+{% for n in range(1,6) %}<label><input type="radio" name="{{ field }}" value="{{ n }}" required aria-label="{{ n }} out of 5 stars"><span>{{ n }} ⭐</span></label>{% endfor %}
+</div></fieldset>
+{% endmacro %}
+{% for order in orders %}
+<article class="card">
+<h2>Order #{{ order.id }} · Table {{ order.table_number }}</h2><p class="sub">Served · ₹{{ order.total }}</p>
+{% if order.food_rating is not none %}
+<p class="score">✓ Feedback submitted</p>
+<div class="dishline"><span>Food quality</span><b>{{ order.food_rating }}/5 ⭐</b></div>
+<div class="dishline"><span>Service</span><b>{{ order.service_rating }}/5 ⭐</b></div>
+{% for dish in order.dishes %}<div class="dishline"><span>{{ dish.food_name }}</span><b>{{ order.ratings.get(dish.id,'—') }}/5 ⭐</b></div>{% endfor %}
+{% if order.comment %}<p class="reviewtext">{{ order.comment }}</p>{% endif %}
+{% else %}
+<form method="post" action="{{ url_for('customer_feedback') }}">
+<input type="hidden" name="csrf_token" value="{{ session.get('feedback_csrf','') }}"><input type="hidden" name="order_id" value="{{ order.id }}">
+{{ stars('food_rating','Overall food quality') }}
+{{ stars('service_rating','Service experience') }}
+{% for dish in order.dishes %}{{ stars('dish_' ~ dish.id, dish.food_name ~ ' × ' ~ dish.quantity) }}{% endfor %}
+<label class="comment" for="comment-{{ order.id }}">Your review (optional)</label>
+<textarea id="comment-{{ order.id }}" name="comment" maxlength="500" placeholder="Tell us about your experience…"></textarea>
+<button type="submit">Submit Feedback →</button>
+</form>
+{% endif %}
+</article>
+{% else %}<article class="card"><h2>No served orders yet</h2><p>Once the waiter marks your order Served, return here to rate it.</p></article>{% endfor %}
+<footer>DineSync AI • Thank you for dining with us</footer>
+</main>
+</body></html>

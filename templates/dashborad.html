@@ -1,0 +1,75 @@
+{% extends "admin/dashboard.html" %}
+
+{% block title %}Waiter Dashboard{% endblock %}
+
+{% block heading %}Waiter Workspace{% endblock %}
+
+{% block content %}
+
+<section class="management-hero">
+
+    <div>
+
+        <span class="management-tag">
+            CUSTOMER SERVICE
+        </span>
+
+        <h1>Hello, {{ name }}! 🍽</h1>
+
+        <p>
+            Manage tables and provide excellent service.
+        </p>
+
+    </div>
+
+    <img class="management-avatar"
+         src="{{ url_for('static', filename='images/female-avatar.png') }}"
+         alt="Service character">
+
+</section>
+
+<section class="management-panel">
+
+    <div class="panel-heading">
+
+        <h2>Restaurant Tables</h2>
+
+    </div>
+
+    <div class="management-tables">
+
+        {% for table in range(1, 9) %}
+
+        <article class="management-table-card">
+
+            <span>🍽</span>
+
+            <h3>Table {{ table }}</h3>
+
+            <small>Setup pending</small>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<section class="management-panel">
+
+    <h2>Customer Requests</h2>
+
+    <div class="management-empty">
+
+        <span>🔔</span>
+
+        <h3>No requests yet</h3>
+
+        <p>Customer requests will appear here.</p>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "admin/dashboard.html" %}
+{% block title %}{{ mode|title }} Orders{% endblock %}
+{% block heading %}{{ "Live Kitchen Dashboard" if mode == "kitchen" else "Waiter Dashboard" }}{% endblock %}
+{% block content %}
+<style>
+.live-board{color:#eef7fc;max-width:1400px;margin:auto;isolation:isolate;--teal:#8ef1d6;--muted:#aabfce}
+.live-board *{box-sizing:border-box}
+.live-top{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:260px;padding:30px 32px;border-radius:26px;margin-bottom:25px;background:radial-gradient(ellipse at 88% 10%,#548b9f65,transparent 55%),linear-gradient(135deg,#254e52,#1e354b 62%,#172b40);border:1px solid #85c8cc3d;box-shadow:inset 0 1px 0 #c5fff522,0 15px 35px #030c166b,0 5px 0 #102132}
+.live-top:before{content:"";position:absolute;inset:-70px auto auto 63%;width:380px;height:380px;border:1px solid #b5fff42d;border-radius:50%;box-shadow:0 0 0 28px #8af8ef08,0 0 0 58px #8af8ef09,0 0 0 88px #8af8ef07;z-index:-1}
+.live-hero-copy{position:relative;z-index:2;flex:1;min-width:0}
+.live-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:750;letter-spacing:2px;color:#9ee8dd}
+.live-pulse{width:9px;height:9px;border-radius:50%;background:#80f6ba;box-shadow:0 0 0 5px #80f6ba25;animation:livePulse 2.2s infinite}
+@keyframes livePulse{50%{box-shadow:0 0 0 10px #80f6ba00}}
+.live-top h2{font-size:clamp(25px,3.25vw,43px);margin:15px 0 10px;line-height:1.14;letter-spacing:-1px;text-shadow:0 3px 8px #05152366}
+.live-top p{color:#c9dce5;max-width:520px;line-height:1.55;margin:6px 0}
+.live-connection{font-size:13px!important;color:#aae9d8!important;display:inline-block;padding:9px 13px;margin-top:16px!important;background:#081c2c66;border:1px solid #9beed32b;border-radius:100px}
+.live-mascot{flex:0 0 29%;align-self:stretch;position:relative;display:grid;place-items:center;min-width:130px;max-width:235px}
+.live-mascot img{display:block;width:100%;height:225px;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 16px 15px #0515219c);animation:liveFloat 4s ease-in-out infinite}
+.live-platform{position:absolute;width:80%;height:27px;bottom:4px;border-radius:50%;background:linear-gradient(180deg,#83e2c2b0,#317e88a0);transform:perspective(160px) rotateX(38deg);box-shadow:0 5px 0 #173d4d,0 10px 26px #58dfb449}
+@keyframes liveFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.live-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:17px;margin-bottom:16px;perspective:1000px}
+.live-stat,.live-card{position:relative;background:linear-gradient(145deg,#253c50,#1a2d40 70%);border:1px solid #a5ccd62a;border-radius:20px;padding:20px;box-shadow:inset 0 1px 0 #d4f4ff12,0 5px 0 #122235,0 12px 25px #050f1b55;transition:transform .25s ease,box-shadow .25s ease}
+.live-stat:hover,.live-card:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 #d4f4ff20,0 7px 0 #122235,0 17px 34px #050f1b66}
+.live-stat{min-height:122px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;overflow:hidden}
+.live-stat:after{content:"";position:absolute;right:-19px;top:-20px;width:105px;height:105px;border-radius:50%;background:var(--status,#7fe5c6);opacity:.065}
+.live-stat.Pending{--status:#f8cf83}.live-stat.Preparing{--status:#a6cfff}.live-stat.Ready,.live-stat.Served{--status:#8ce7c9}
+.live-stat .live-muted{font-weight:650;letter-spacing:.25px}
+.live-stat strong{display:block;font-size:35px;color:var(--status,#8ce7c9);line-height:1.1;margin-top:8px}
+.live-stat-icon{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:13px;margin-bottom:9px;background:linear-gradient(145deg,#ffffff24,#ffffff07);box-shadow:inset 0 1px 1px #ffffff28,0 4px 6px #0a192b75}
+.live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:18px;perspective:1000px}
+.live-card{animation:liveAppear .35s ease both;overflow:hidden;border-top:2px solid var(--status,#426378)}
+.live-card.Pending{--status:#f8cf83}.live-card.Preparing{--status:#a6cfff}.live-card.Ready,.live-card.Served{--status:#8ce7c9}
+@keyframes liveAppear{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.live-head,.live-item,.live-action{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.live-head h3{margin:0;font-size:23px;letter-spacing:-.5px}
+.live-tag{padding:7px 11px;border-radius:24px;font-size:12px;font-weight:780;background:#354d63;box-shadow:inset 0 1px 0 #ffffff55,0 3px 7px #0004}
+.live-tag.Pending{background:linear-gradient(145deg,#ffe3a3,#e8aa55);color:#432900}
+.live-tag.Preparing{background:linear-gradient(145deg,#d4edff,#82b9ee);color:#07334e}
+.live-tag.Ready,.live-tag.Served{background:linear-gradient(145deg,#c4f8dc,#70cfb6);color:#103b32}
+.live-item{padding:12px 0;border-bottom:1px solid #b0d1e020;font-size:15px}
+.live-item strong{display:inline-block;padding:5px 10px;border-radius:9px;background:#101f32;color:#b4e7df;box-shadow:inset 0 2px 4px #05101b60}
+.live-note{color:#ffe0a8;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#bc8b2320;border-radius:10px}
+.live-action{margin-top:17px}
+.live-action label{font-size:13px;color:#b9d0d8}
+.live-action input{width:87px;border:1px solid #638295;border-radius:10px;padding:11px;color:#fff;background:#132236;box-shadow:inset 0 2px 5px #020b1366}
+.live-action button{border:1px solid #99ffe04a;border-radius:12px;background:linear-gradient(155deg,#a6f0d6,#5fc9bb);color:#123b36;font-weight:800;padding:12px 17px;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:inset 0 1px 0 #e2ffef99,0 4px 0 #3c958b,0 7px 16px #001e2655}
+.live-action button:hover{transform:translateY(-2px)}
+.live-action button:active{transform:translateY(3px);box-shadow:0 1px 0 #3c958b}
+.live-action button:disabled{opacity:.6;cursor:wait;transform:none}
+.live-action button:focus-visible,.live-action input:focus-visible{outline:3px solid #b1ffeb;outline-offset:3px}
+.live-muted{color:var(--muted);font-size:14px}
+.live-eta{font-size:16px;font-weight:750;color:#c7e6ff;background:linear-gradient(120deg,#31587880,#152b3e);border:1px solid #9bcef140;border-radius:12px;padding:13px;box-shadow:inset 0 2px 8px #081c2c55}
+#live-message{min-height:25px;color:#f9d697}
+@media(max-width:640px){.live-top{min-height:205px;padding:18px;gap:4px}.live-mascot{flex:0 0 30%;min-width:85px}.live-mascot img{height:158px}.live-top h2{font-size:24px}.live-eyebrow{font-size:10px;letter-spacing:1px}.live-top p{font-size:13px}.live-stat,.live-card{padding:15px}.live-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:10px}}
+@media(prefers-reduced-motion:reduce){.live-card,.live-mascot img,.live-pulse{animation:none}.live-stat,.live-card,.live-action button{transition:none}}
+</style>
+<section class="live-board">
+  <div class="live-top">
+    <div class="live-hero-copy">
+      <span class="live-eyebrow"><span class="live-pulse"></span> DINESYNC AI • LIVE ORDER CENTER</span>
+      <h2>{{ "Kitchen Command Center" if mode == "kitchen" else "Service Command Center" }}</h2>
+      <p>Welcome, {{ name }}! {{ "Manage your kitchen and prepare orders." if mode == "kitchen" else "Deliver ready dishes and delight your guests." }}</p>
+      <p class="live-connection" id="live-connection">Connecting...</p>
+    </div>
+    <div class="live-mascot" aria-hidden="true">
+      <div class="live-platform"></div>
+      <img src="{{ url_for('static', filename='images/' + ('chef-avatar.png' if mode == 'kitchen' else 'waiter-avatar.png')) }}" alt="">
+    </div>
+  </div>
+  <div class="live-stats" id="live-stats"></div>
+  <p id="live-message" role="status"></p>
+  <div class="live-grid" id="live-grid"></div>
+</section>
+<script>
+(() => {
+  const mode = {{ mode|tojson }};
+  const api = {{ url_for("live_staff_orders", mode=mode)|tojson }};
+  const csrf = {{ session.get("staff_csrf", "")|tojson }};
+  const grid = document.getElementById("live-grid");
+  const stats = document.getElementById("live-stats");
+  const message = document.getElementById("live-message");
+  const connection = document.getElementById("live-connection");
+  let last = "", busy = false, loading = false;
+  const el = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  };
+  function timers() {
+    document.querySelectorAll("[data-eta]").forEach(n => {
+      const seconds = Number(n.dataset.eta) - Math.floor(Date.now()/1000);
+      n.textContent = seconds > 0 ? "Estimated time: " + Math.ceil(seconds/60) + " min" : "Estimate reached • check with kitchen";
+    });
+  }
+  function render(orders) {
+    const signature = JSON.stringify(orders);
+    if (signature === last || grid.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+    last = signature;
+    stats.replaceChildren();
+    const statuses = mode === "kitchen" ? ["Pending","Preparing","Ready"] : ["Ready","Served"];
+    statuses.forEach(s => {
+      const c = el("div",null,"live-stat "+s);
+      c.append(el("span",({Pending:"⏳",Preparing:"🍳",Ready:"🍽️",Served:"✓"})[s],"live-stat-icon"));
+      c.append(el("span",s,"live-muted"),el("strong",orders.filter(o=>o.status===s).length));
+      stats.append(c);
+    });
+    grid.replaceChildren();
+    if (!orders.length) grid.append(el("p","No orders yet. New orders appear automatically.","live-muted"));
+    orders.forEach(o => {
+      const card = el("article",null,"live-card "+o.status);
+      const head = el("div",null,"live-head");
+      head.append(el("h3","Order #"+o.id),el("span",o.status,"live-tag "+o.status));
+      card.append(head,el("p","Table "+o.table_number+"  •  ₹"+o.total,"live-muted"));
+      o.items.forEach(item => {
+        const row = el("div",null,"live-item");
+        row.append(el("span",item.food_name),el("strong","× "+item.quantity));
+        card.append(row);
+      });
+      if(o.instructions) card.append(el("p","Customer note: "+o.instructions,"live-note"));
+      if(o.status==="Preparing" && o.estimated_ready_at) {
+        const eta = el("p","","live-eta"); eta.dataset.eta=o.estimated_ready_at; card.append(eta);
+      }
+      const action=el("div",null,"live-action");
+      let target=null, field=null, label="";
+      if(mode==="kitchen" && o.status==="Pending"){
+        target="Preparing";label="Start preparing";
+        field=el("input");field.type="number";field.min=1;field.max=180;field.value=o.suggested_minutes;
+        field.setAttribute("aria-label","Preparation minutes");
+        action.append(el("label","Minutes"),field);
+      }else if(mode==="kitchen" && o.status==="Preparing"){
+        target="Ready";label="Mark ready";
+      }else if(mode==="waiter" && o.status==="Ready"){
+        target="Served";label="Mark served";
+      }
+      if(target){
+        const btn=el("button",label);btn.type="button";
+        btn.addEventListener("click",async()=>{
+          if(busy)return;
+          if(field && !field.reportValidity())return;
+          busy=true;btn.disabled=true;message.textContent="";
+          try{
+            const res=await fetch("/api/staff/order/"+o.id+"/status",{
+              method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},
+              body:JSON.stringify({status:target,minutes:field?Number(field.value):null})
+            });
+            if(!res.ok){
+              const data=await res.json().catch(()=>({}));
+              throw new Error(data.error||"Unable to update order. Check staff login.");
+            }
+            message.textContent="Order #"+o.id+" updated to "+target+".";
+          }catch(err){message.textContent=err.message;}
+          finally{busy=false;btn.disabled=false;await refresh();}
+        });
+        action.append(btn);
+      }else action.append(el("span",o.status==="Ready"?"Waiting for waiter":"Service complete","live-muted"));
+      card.append(action);grid.append(card);
+    });
+    timers();
+  }
+  async function refresh(){
+    if(busy||loading)return;
+    loading=true;
+    try{
+      const res=await fetch(api,{cache:"no-store"});
+      if(!res.ok||res.redirected)throw new Error("Check staff login and server.");
+      render(await res.json());
+      connection.textContent="● Online • updates every 5 seconds";
+    }catch(err){connection.textContent="Connection interrupted • retrying";}
+    finally{loading=false;}
+  }
+  refresh();setInterval(refresh,5000);setInterval(timers,1000);
+})();
+</script>
+{% endblock %}

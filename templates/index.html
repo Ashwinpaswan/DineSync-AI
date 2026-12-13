@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineSync AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="female">
+
+    <nav class="navbar">
+        <h2>🍴 DineSync AI</h2>
+
+        <div>
+          <a href="/mobile-login" class="btn">Login</a>
+            <a href="/register" class="btn primary">Get Started</a>
+        </div>
+    </nav>
+
+    <main class="landing">
+
+        <div class="hero-text">
+
+            <span class="tag">THE FUTURE OF DINING</span>
+
+            <h1>Good Food.<br>Smarter Dining.</h1>
+
+            <p>
+                Experience the next generation of restaurant
+                management with intelligent ordering,
+                personalized dashboards and smart automation.
+            </p>
+
+            <a href="/register" class="btn primary">
+                Explore DineSync →
+            </a>
+
+        </div>
+
+        <div class="character-group">
+
+            <img class="floating"
+                 src="{{ url_for('static', filename='images/male-avatar.png') }}"
+                 alt="Male character">
+
+            <img class="floating delay"
+                 src="{{ url_for('static', filename='images/female-avatar.png') }}"
+                 alt="Female character">
+
+        </div>
+
+    </main>
+
+    <section class="feature-grid">
+
+        <article class="clay-card">
+            <span class="emoji">📱</span>
+            <h3>QR Ordering</h3>
+            <p>Scan and order from your table.</p>
+        </article>
+
+        <article class="clay-card">
+            <span class="emoji">👨‍🍳</span>
+            <h3>Smart Kitchen</h3>
+            <p>Intelligent kitchen management.</p>
+        </article>
+
+        <article class="clay-card">
+            <span class="emoji">🤖</span>
+            <h3>AI Assistant</h3>
+            <p>Personalized dining experience.</p>
+        </article>
+
+        <article class="clay-card">
+            <span class="emoji">📊</span>
+            <h3>Live Analytics</h3>
+            <p>Smart restaurant insights.</p>
+        </article>
+
+    </section>
+
+    <footer>DineSync AI · Smart Restaurant System</footer>
+
+</body>
+</html>

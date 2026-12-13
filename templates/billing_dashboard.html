@@ -1,0 +1,137 @@
+{% extends "admin/dashboard.html" %}
+{% block title %}Smart Billing{% endblock %}
+{% block heading %}Smart Billing &amp; Cashier{% endblock %}
+{% block content %}
+<style>
+.bill-board{max-width:1400px;margin:auto;color:#eef7fc}
+.bill-board *{box-sizing:border-box}
+.bill-hero{display:flex;align-items:center;position:relative;overflow:hidden;isolation:isolate;min-height:255px;background:radial-gradient(ellipse at 90% 0%,#4f9d9b55,transparent 60%),linear-gradient(135deg,#244c51,#1c344c);border:1px solid #729ea548;border-radius:25px;padding:30px;margin-bottom:23px;box-shadow:0 6px 0 #0e2130,0 16px 32px #010b1455}
+.bill-hero:before{content:"";position:absolute;right:-45px;top:-70px;width:340px;height:340px;border:1px solid #9ffce733;border-radius:50%;box-shadow:0 0 0 23px #d0ffee09,0 0 0 51px #d0ffee08;z-index:-1}
+.bill-copy{flex:1;min-width:0}
+.bill-kicker{font-size:12px;letter-spacing:2px;color:#94e8d6;font-weight:800}
+.bill-hero h2{font-size:clamp(24px,3vw,38px);margin:12px 0;letter-spacing:-.7px}
+.bill-hero p,.bill-muted{color:#b5cbd8;line-height:1.5;font-size:14px}
+.bill-mascot{position:relative;flex:0 0 30%;max-width:240px;min-width:100px;display:grid;place-items:center}
+.bill-mascot img{width:100%;height:220px;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 11px 12px #00101e99);animation:billFloat 4s ease-in-out infinite}
+.bill-platform{position:absolute;bottom:0;width:82%;height:25px;border-radius:50%;background:linear-gradient(#9fe8d4,#4d998f);transform:perspective(150px) rotateX(36deg);box-shadow:0 5px 0 #1c5358,0 10px 15px #07182a}
+@keyframes billFloat{50%{transform:translateY(-9px)}}
+.bill-stats,.bill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:17px;margin-bottom:23px}
+.bill-stat,.bill-card,.bill-history{background:linear-gradient(145deg,#263e52,#1b2c40);border:1px solid #779cac30;border-radius:20px;padding:20px;box-shadow:0 5px 0 #101f31,0 11px 22px #020d1855}
+.bill-stat strong{font-size:30px;display:block;color:#91ead6;margin-top:7px}
+.bill-card{animation:billIn .3s ease both}
+@keyframes billIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.bill-head,.bill-line,.bill-total{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bill-head h3{margin:0;font-size:22px}
+.bill-label{font-size:12px;font-weight:750;border-radius:30px;padding:7px 10px;background:#f5d18d;color:#3d2c10}
+.bill-label.clear{background:#91e4c6;color:#143f37}
+.bill-line{padding:10px 0;border-bottom:1px solid #accce01f;font-size:14px}
+.bill-total{margin:14px 0;font-size:20px;font-weight:800}
+.bill-form{display:grid;gap:12px}
+.bill-form select,.bill-form input[type=number]{width:100%;padding:11px 12px;border-radius:10px;background:#132438;color:#eef8fa;border:1px solid #527078}
+.bill-form label{font-size:14px;color:#c1d6dc}
+.bill-form .bill-check{display:flex;align-items:flex-start;gap:8px}
+.bill-form input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;accent-color:#82d7bf}
+.bill-button{display:inline-block;text-decoration:none;text-align:center;border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(150deg,#aff1d8,#62c7b9);color:#103d36;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #3b948b;transition:transform .18s}
+.bill-button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b948b}
+.bill-split{font-size:13px;color:#b0ecd8}
+.bill-notice{padding:14px;border:1px solid #f3cd8a55;border-radius:12px;color:#ffdfa5;background:#9e6e151c}
+.bill-history{margin-top:22px}
+.bill-history table{width:100%;border-collapse:collapse;font-size:14px}
+.bill-history th,.bill-history td{padding:12px 7px;border-bottom:1px solid #9fc3d125;text-align:left}
+.bill-history a{color:#a6f2dc}
+.bill-scroll{overflow-x:auto}
+.bill-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0}
+.bill-section-head h3{font-size:21px;margin:0}
+.bill-board :focus-visible{outline:3px solid #c4ffeb;outline-offset:3px}
+@media(max-width:600px){.bill-hero{padding:18px;min-height:195px}.bill-mascot img{height:165px}.bill-stat,.bill-card,.bill-history{padding:16px}}
+@media(prefers-reduced-motion:reduce){.bill-mascot img,.bill-card{animation:none}.bill-button{transition:none}}
+</style>
+<section class="bill-board">
+  <div class="bill-hero">
+    <div class="bill-copy">
+      <span class="bill-kicker">DINESYNC AI • SMART BILLING</span>
+      <h2>Cashier Command Center</h2>
+      <p>Welcome, {{ name }}! Review served orders, record verified payments and print receipts.</p>
+      <p class="bill-muted">Local demo · No automatic online payment processing</p>
+    </div>
+    <div class="bill-mascot" aria-hidden="true"><div class="bill-platform"></div>
+      <img src="{{ url_for('static', filename='images/cashier-avatar.png') }}" alt="">
+    </div>
+  </div>
+  <div class="bill-stats">
+    <div class="bill-stat"><span>Today's recorded revenue (IST)</span><strong>₹{{ stats["revenue"] }}</strong></div>
+    <div class="bill-stat"><span>Today's settled bills</span><strong>{{ stats["count"] }}</strong></div>
+    <div class="bill-stat"><span>Unsettled dining sessions</span><strong>{{ bills|length }}</strong></div>
+  </div>
+  {% if message %}<p class="bill-notice" role="status">{{ message }}</p>{% endif %}
+  <div class="bill-section-head"><h3>Table bills</h3><a href="{{ url_for('cashier_dashboard') }}" class="bill-button">↻ Refresh</a></div>
+  <div class="bill-grid">
+  {% for b in bills %}
+    <article class="bill-card">
+      <div class="bill-head"><h3>Table {{ b.table_number }}</h3>
+        <span class="bill-label{% if not b.remaining %} clear{% endif %}">{{ "Ready to settle" if not b.remaining else "Waiting for service" }}</span>
+      </div>
+      <p class="bill-muted">{{ b.order_count }} order(s) · {{ "Active table session" if b.is_active else "Previous table session" }}</p>
+      {% for item in b["items"] %}
+      <div class="bill-line"><span>{{ item.food_name }} × {{ item.quantity }}<small> · #{{ item.order_id }}</small></span><strong>₹{{ item.price * item.quantity }}</strong></div>
+      {% endfor %}
+      <div class="bill-total"><span>Total</span><span>₹{{ b.total }}</span></div>
+      {% if b.remaining %}
+        <p class="bill-notice">{{ b.remaining }} order(s) not yet served. Complete service, then refresh.</p>
+      {% else %}
+      <form class="bill-form" action="{{ url_for('settle_bill') }}" method="POST" data-total="{{ b.total }}">
+        <input type="hidden" name="csrf_token" value="{{ session.get('staff_csrf','') }}">
+        <input type="hidden" name="table_number" value="{{ b.table_number }}">
+        <input type="hidden" name="dining_session" value="{{ b.dining_session }}">
+        <input type="hidden" name="expected_total" value="{{ b.total }}">
+        <label>Payment method
+          <select name="payment_method" required>
+            <option value="">Choose verified payment method</option>
+            <option value="Cash">Cash</option><option value="UPI">UPI (received separately)</option><option value="Card">Card (received separately)</option>
+          </select>
+        </label>
+        <label>Split bill equally (people)
+          <input name="split_count" type="number" value="1" min="1" max="20" required>
+        </label>
+        <div class="bill-split" aria-live="polite"></div>
+        <label class="bill-check"><input type="checkbox" name="payment_confirmed" value="yes" required><span>I confirm the full payment was received. Settling closes this table session if still active.</span></label>
+        <button class="bill-button" type="submit">Record Payment &amp; Print Receipt</button>
+      </form>
+      {% endif %}
+    </article>
+  {% else %}
+    <p class="bill-muted">No unsettled table bills yet. Refresh after a customer places an order.</p>
+  {% endfor %}
+  </div>
+  <section class="bill-history">
+    <h3>Recent settled bills</h3>
+    <div class="bill-scroll"><table>
+      <thead><tr><th>Receipt</th><th>Table</th><th>Paid amount</th><th>Method</th><th>Recorded at</th><th>Receipt</th></tr></thead>
+      <tbody>
+      {% for b in recent %}
+        <tr><td>#{{ b.id }}</td><td>{{ b.table_number }}</td><td>₹{{ b.total }}</td><td>{{ b.payment_method }}</td><td>{{ b.time_label }}</td><td><a href="{{ url_for('bill_receipt',bill_id=b.id) }}">View / Print</a></td></tr>
+      {% else %}<tr><td colspan="6">No payments recorded yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</section>
+<script>
+document.querySelectorAll(".bill-form").forEach(form=>{
+  const field=form.querySelector("[name=split_count]");
+  const output=form.querySelector(".bill-split");
+  function split(){
+    const n=Number(field.value), paise=Number(form.dataset.total)*100;
+    if(!Number.isInteger(n)||n<1||n>20){output.textContent="Enter 1–20 people.";return;}
+    const base=Math.floor(paise/n), extra=paise%n;
+    const fmt=x=>"₹"+(x/100).toFixed(2);
+    output.textContent=extra
+      ? extra+" person(s) pay "+fmt(base+1)+", "+(n-extra)+" pay "+fmt(base)
+      : "Each person pays "+fmt(base);
+  }
+  field.addEventListener("input",split);split();
+  form.addEventListener("submit",event=>{
+    if(!confirm("Record full payment and settle this table session?"))event.preventDefault();
+  });
+});
+</script>
+{% endblock %}

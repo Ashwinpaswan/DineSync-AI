@@ -1,0 +1,13 @@
+.env
+.env.*
+.dinesync_session_key
+*.db
+*.db-*
+*.sqlite*
+backups/
+*_backup_*/
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.zip

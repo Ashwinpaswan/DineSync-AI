@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt #{{ bill.id }} | DineSync AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101c2b;font:15px system-ui,sans-serif;color:#1c303b}
+main{width:min(720px,calc(100% - 26px));margin:24px auto;background:white;padding:26px;border-radius:18px;box-shadow:0 12px 30px #0005}
+header{text-align:center;border-bottom:2px solid #203641;padding-bottom:14px}
+h1{margin:0;font-size:27px;color:#184f49}
+h2{font-size:19px;margin:8px 0}
+p{margin:7px 0}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 5px;border-bottom:1px solid #e0e8e7}
+th:last-child,td:last-child{text-align:right}
+.total{font-size:22px;font-weight:800;text-align:right;margin:18px 0;color:#174d43}
+.paid{display:inline-block;background:#d1f6e4;border:1px solid #7ac4a9;color:#165d49;padding:7px 12px;border-radius:20px;font-weight:800}
+.split{background:#eef7f4;border:1px solid #d1e5de;border-radius:10px;padding:12px;margin:15px 0;display:grid;gap:6px}
+.actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+button,a{display:inline-block;font:inherit;cursor:pointer;background:#1f7064;color:white;text-decoration:none;border:0;border-radius:10px;padding:12px 16px;font-weight:700}
+.note{font-size:12px;color:#5d6e71;text-align:center;margin-top:17px}
+@media(max-width:480px){main{padding:16px}.meta{grid-template-columns:1fr}.table-scroll{overflow-x:auto}}
+@media print{body{background:white}main{width:100%;margin:0;box-shadow:none;border-radius:0;padding:8px}.actions{display:none}tr{break-inside:avoid}header{break-after:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>DineSync AI</h1><h2>Payment Receipt #{{ bill.id }}</h2>
+  <span class="paid">✓ PAYMENT RECORDED</span>
+</header>
+<div class="meta">
+  <p><strong>Table:</strong> {{ bill.table_number }}</p>
+  <p><strong>Date:</strong> {{ time_label }} IST</p>
+  <p><strong>Method:</strong> {{ bill.payment_method }}</p>
+  <p><strong>Cashier:</strong> {{ bill.cashier_name }}</p>
+</div>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Order / Dish</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+<tbody>
+{% for i in items %}
+<tr><td>#{{ i.order_id }} · {{ i.food_name }}</td><td>{{ i.quantity }}</td><td>₹{{ i.price }}</td><td>₹{{ i.quantity * i.price }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="total">Total Paid: ₹{{ bill.total }}</p>
+{% if bill.split_count > 1 %}
+<div class="split"><strong>Equal split breakdown</strong>
+{% for amount in shares %}<span>Person {{ loop.index }} — ₹{{ amount }}</span>{% endfor %}
+</div>
+{% endif %}
+<p class="note">Thank you for dining with us! Educational demo receipt. Payment method was recorded manually; this is not a payment gateway or tax invoice.</p>
+<div class="actions">
+  <a href="{{ url_for('cashier_dashboard') }}">← Cashier Dashboard</a>
+  <button type="button" onclick="window.print()">Print / Save as PDF</button>
+</div>
+</main>
+</body>
+</html>

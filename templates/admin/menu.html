@@ -1,0 +1,231 @@
+{% extends "admin/dashboard.html" %}
+
+{% block title %}Food Management{% endblock %}
+
+{% block heading %}Food Menu Management{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='menu.css') }}">
+
+
+<section class="management-panel">
+
+    <h2>Add New Food Item</h2>
+
+    {% if message %}
+        <div class="management-message">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    <form class="management-staff-form"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ session.get('staff_csrf', '') }}">
+
+        <div>
+            <label>Food Name</label>
+            <input name="name" required>
+        </div>
+
+        <div>
+            <label>Category</label>
+
+            <select name="category">
+
+                {% for category in categories %}
+
+                <option>{{ category }}</option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label>Price (₹)</label>
+            <input type="number" name="price"
+                   min="1" required>
+        </div>
+
+        <div>
+            <label>Food Type</label>
+
+            <select name="food_type">
+                <option>Veg</option>
+                <option>Non-Veg</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Preparation Time (Minutes)</label>
+
+            <input type="number" name="prep_time"
+                   min="1" max="180" required>
+        </div>
+
+        <div>
+            <label>Upload Real Food Photo</label>
+
+            <input type="file"
+                   name="image"
+                   accept="image/*">
+        </div>
+
+        <label>
+            <input type="checkbox" name="available" checked>
+            Available
+        </label>
+
+        <button class="management-button">
+            + Add Food Item
+        </button>
+
+    </form>
+
+</section>
+
+
+<section class="management-panel">
+
+    <h2>Manage Existing Food Items</h2>
+
+    <div class="food-grid">
+
+        {% for food in foods %}
+
+        <article class="management-panel">
+
+            {% if food.image %}
+
+            <img class="food-photo"
+                 src="{{ url_for('static', filename=food.image) }}"
+                 alt="{{ food.name }}">
+
+            {% endif %}
+
+            <form method="POST"
+                  enctype="multipart/form-data">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ session.get('staff_csrf', '') }}">
+
+                <input type="hidden"
+                       name="item_id"
+                       value="{{ food.id }}">
+
+                <label>Food Name</label>
+
+                <input name="name"
+                       value="{{ food.name }}" required>
+
+                <label>Category</label>
+
+                <select name="category">
+
+                    {% for category in categories %}
+
+                    <option
+                        {% if category == food.category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label>Price (₹)</label>
+
+                <input type="number"
+                       name="price"
+                       min="1"
+                       value="{{ food.price }}" required>
+
+                <label>Food Type</label>
+
+                <select name="food_type">
+
+                    <option
+                        {% if food.food_type == 'Veg' %}selected{% endif %}>
+                        Veg
+                    </option>
+
+                    <option
+                        {% if food.food_type == 'Non-Veg' %}selected{% endif %}>
+                        Non-Veg
+                    </option>
+
+                </select>
+
+                <label>Preparation Time</label>
+
+                <input type="number"
+                       name="prep_time"
+                       min="1"
+                       max="180"
+                       value="{{ food.prep_time }}" required>
+
+                <label>Upload / Change Photo</label>
+
+                <input type="file"
+                       name="image"
+                       accept="image/*">
+
+                <label>
+
+                    <input type="checkbox"
+                           name="available"
+                           {% if food.available %}checked{% endif %}>
+
+                    Available
+
+                </label>
+
+                <button class="management-button">
+                    Save Changes
+                </button>
+
+            </form>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<section class="management-panel">
+
+    <h2>Recent Customer Orders</h2>
+
+    {% for order in orders %}
+
+    <div class="cart-row">
+
+        <span>
+            Order #{{ order.id }} — Table {{ order.table_number }}
+        </span>
+
+        <strong>
+            ₹{{ order.total }} — {{ order.status }}
+        </strong>
+
+    </div>
+
+    {% else %}
+
+    <p>No customer orders yet.</p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

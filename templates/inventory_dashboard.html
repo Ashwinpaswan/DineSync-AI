@@ -1,0 +1,165 @@
+{% extends "admin/dashboard.html" %}
+{% block title %}Smart Inventory{% endblock %}
+{% block heading %}Smart Inventory Management{% endblock %}
+{% block content %}
+<style>
+.inv{max-width:1450px;margin:auto;color:#edf7fb;--ink:#edf7fb;--muted:#acc6d5;--teal:#9aebd6;--border:#7eafb635}
+.inv *{box-sizing:border-box}.inv h2,.inv h3,.inv p{margin:0}
+.inv-hero,.inv-panel,.inv-stat,.inv-dish{background:linear-gradient(145deg,#284653,#1b2e42);border:1px solid var(--border);border-radius:20px;box-shadow:0 5px 0 #102235,0 14px 28px #07131f66}
+.inv-hero{min-height:220px;display:flex;align-items:center;gap:20px;padding:28px;position:relative;overflow:hidden;isolation:isolate;margin-bottom:22px;background:radial-gradient(ellipse at 90% 0%,#64c8bf35,transparent 60%),linear-gradient(125deg,#254b52,#1c344b)}
+.inv-hero::before{content:"";position:absolute;right:-50px;top:-80px;width:350px;height:350px;border:1px solid #aff1dc32;box-shadow:0 0 0 24px #9be7d408,0 0 0 50px #9ce7d408;border-radius:50%;z-index:-1}
+.inv-kicker{font-size:12px;font-weight:800;letter-spacing:1.8px;color:var(--teal)}
+.inv-hero h2{font-size:clamp(27px,3.2vw,42px);letter-spacing:-1px;line-height:1.1;margin:10px 0}
+.inv-muted{font-size:13px;color:var(--muted);line-height:1.5}
+.inv-mascot{position:relative;flex:0 1 210px;min-width:90px;display:grid;place-items:center;margin-left:auto}
+.inv-mascot img{width:100%;height:185px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 10px 12px #081925);animation:invFloat 4s ease-in-out infinite}
+.inv-platform{position:absolute;bottom:0;width:84%;height:24px;border-radius:50%;background:linear-gradient(#9ce9d5,#458e88);transform:perspective(140px) rotateX(40deg);box-shadow:0 5px 0 #275e5a}
+@keyframes invFloat{50%{transform:translateY(-8px)}}
+.inv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:14px;margin-bottom:22px}
+.inv-stat{padding:18px}.inv-stat strong{font-size:30px;color:var(--teal);display:block;margin-top:7px}.inv-stat.warn strong{color:#ffdb9c}
+.inv-panel{padding:22px;margin-bottom:22px;min-width:0}
+.inv-panel h3{font-size:20px;margin-bottom:7px}
+.inv-layout,.inv-formgrid{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.inv-form{display:grid;gap:11px;margin-top:15px}
+.inv label{font-size:13px;font-weight:650;color:#d2e5ef;display:block}
+.inv input,.inv select{width:100%;background:#13283a;color:#edf7fb;border:1px solid #719fa756;padding:11px;border-radius:10px;margin-top:5px;font:inherit}
+.inv select option{background:#13283a;color:#edf7fb}
+.inv-btn{border:0;background:linear-gradient(145deg,#a9f0dc,#66c5b7);color:#123e37;padding:10px 14px;border-radius:11px;font-weight:750;text-align:center;cursor:pointer;text-decoration:none;box-shadow:0 3px 0 #45877e}
+.inv-btn.secondary{background:#1a3549;color:var(--teal);border:1px solid var(--border);box-shadow:none}
+.inv-btn.small{padding:6px 9px;font-size:12px;white-space:nowrap}
+.inv-btn:active{transform:translateY(2px)}.inv :focus-visible{outline:3px solid #9ce8d4;outline-offset:3px}
+.inv-notice{background:#285a5366;border:1px solid #98edcf55;padding:14px;border-radius:12px;margin-bottom:18px;color:#b9f1db}
+.inv-tablewrap{overflow-x:auto;margin-top:12px}
+.inv-table{width:100%;border-collapse:collapse;min-width:610px}
+.inv-table th,.inv-table td{padding:12px 9px;border-bottom:1px solid #82a5ba2c;text-align:left;font-size:13px;white-space:nowrap}
+.inv-table th{color:#adccd8}.inv-table td.note{max-width:240px;white-space:normal;overflow-wrap:anywhere}
+.inv-badge{font-size:11px;font-weight:750;padding:5px 9px;border-radius:20px;color:#b2f0d7;background:#3d986b30;white-space:nowrap}
+.inv-badge.warn{background:#bb893c38;color:#ffda96}.inv-badge.out{background:#a64d4139;color:#ffbaad}.inv-badge.neutral{background:#87a6b425;color:#c2d9e5}
+.inv-dishes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:13px;margin-top:15px}
+.inv-dish{padding:15px;box-shadow:0 3px 0 #102235}.inv-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.inv-dish h4{font-size:16px;margin:0 0 5px}
+.inv-recipe{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:9px 0;border-bottom:1px solid var(--border);padding-bottom:8px;font-size:13px}
+.inv-recipe form{margin:0}
+.inv-empty{padding:15px;color:var(--muted)}
+.inv-detail{margin-top:18px;border-top:1px solid var(--border);padding-top:13px}
+.inv-detail summary{cursor:pointer;font-weight:700;color:#d0ebe7}
+@media(max-width:900px){.inv-layout{grid-template-columns:1fr}}
+@media(max-width:550px){.inv-hero{padding:16px;min-height:170px}.inv-mascot img{height:130px}.inv-panel{padding:15px}.inv-formgrid{grid-template-columns:1fr}.inv-stat{padding:13px}}
+@media(prefers-reduced-motion:reduce){.inv-mascot img{animation:none}}
+</style>
+<section class="inv">
+  <header class="inv-hero">
+    <div><span class="inv-kicker">DINESYNC AI • STOCK CONTROL</span><h2>Inventory Command Center</h2>
+      <p>Hello, {{ name }}! Manage ingredients, recipes and live stock.</p>
+      <p class="inv-muted" style="margin-top:10px">New confirmed orders deduct configured ingredients automatically. No past orders are deducted.</p>
+    </div>
+    <div class="inv-mascot" aria-hidden="true"><div class="inv-platform"></div><img src="{{ url_for('static', filename='images/chef-avatar.png') }}" alt=""></div>
+  </header>
+  <div class="inv-stats">
+    <article class="inv-stat"><span>📦 Ingredients</span><strong>{{ stats.ingredients }}</strong></article>
+    <article class="inv-stat warn"><span>⚠ Low / zero stock</span><strong>{{ stats.low }}</strong></article>
+    <article class="inv-stat"><span>🍱 Tracked dishes</span><strong>{{ stats.tracked }}</strong></article>
+    <article class="inv-stat warn"><span>🚫 Stock-blocked dishes</span><strong>{{ stats.blocked }}</strong></article>
+  </div>
+  {% if message %}<p class="inv-notice" role="status">{{ message }}</p>{% endif %}
+  <div class="inv-layout">
+    <section class="inv-panel">
+      <h3>＋ Add ingredient</h3><p class="inv-muted">Enter actual current stock. Use grams (g), millilitres (ml) or pieces (pcs). 1 kg = 1000 g; 1 L = 1000 ml.</p>
+      <form class="inv-form" method="POST" action="{{ url_for('admin_inventory') }}">
+        <input type="hidden" name="csrf_token" value="{{ session.get('staff_csrf','') }}"><input type="hidden" name="action" value="ingredient">
+        <label>Ingredient name<input name="name" placeholder="e.g. Paneer" maxlength="80" required></label>
+        <div class="inv-formgrid">
+          <label>Unit<select name="unit">{% for u in units %}<option value="{{ u }}">{{ u }}</option>{% endfor %}</select></label>
+          <label>Opening stock<input type="number" name="initial" min="0" max="1000000000" step="1" value="0" required></label>
+        </div>
+        <label>Low-stock alert threshold<input type="number" name="threshold" min="0" max="1000000000" step="1" value="0" required></label>
+        <button class="inv-btn">Add Ingredient →</button>
+      </form>
+    </section>
+    <section class="inv-panel">
+      <h3>↕ Receive / adjust stock</h3><p class="inv-muted">Record purchases, waste or correction-outs. Negative stock is not allowed.</p>
+      {% if ingredients %}
+      <form class="inv-form" method="POST" action="{{ url_for('admin_inventory') }}">
+        <input type="hidden" name="csrf_token" value="{{ session.get('staff_csrf','') }}">
+        <label>Ingredient<select name="ingredient_id" required>{% for i in ingredients %}<option value="{{ i.id }}">{{ i.name }} ({{ i.unit }})</option>{% endfor %}</select></label>
+        <label>Action<select name="action"><option value="receive">Receive / correction in (+)</option><option value="adjust_out">Waste / correction out (−)</option></select></label>
+        <div class="inv-formgrid">
+          <label>Quantity<input name="amount" type="number" min="1" max="1000000000" step="1" required></label>
+          <label>Reason / reference<input name="note" maxlength="150" placeholder="Purchase, spoilage, count correction" required></label>
+        </div>
+        <button class="inv-btn">Update Stock</button>
+      </form>
+      <details class="inv-detail"><summary>Change low-stock threshold</summary>
+        <form class="inv-form" method="POST" action="{{ url_for('admin_inventory') }}">
+          <input type="hidden" name="csrf_token" value="{{ session.get('staff_csrf','') }}"><input type="hidden" name="action" value="threshold">
+          <label>Ingredient<select name="ingredient_id">{% for i in ingredients %}<option value="{{ i.id }}">{{ i.name }} ({{ i.unit }})</option>{% endfor %}</select></label>
+          <label>New threshold<input name="threshold" type="number" min="0" max="1000000000" step="1" required></label>
+          <button class="inv-btn">Save Threshold</button>
+        </form>
+      </details>
+      {% else %}<p class="inv-empty">Add your first ingredient to enable stock adjustments.</p>{% endif %}
+    </section>
+  </div>
+  <section class="inv-panel">
+    <div class="inv-row"><div><h3>Ingredient stock</h3><p class="inv-muted">Stock at or below the configured threshold is highlighted.</p></div><a class="inv-btn" href="{{ url_for('admin_inventory') }}">↻ Refresh</a></div>
+    <div class="inv-tablewrap"><table class="inv-table">
+      <thead><tr><th>Ingredient</th><th>Unit</th><th>Current stock</th><th>Low threshold</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for i in ingredients %}
+        <tr><td><b>{{ i.name }}</b></td><td>{{ i.unit }}</td><td>{{ "{:,}".format(i.stock) }}</td><td>{{ "{:,}".format(i.low_threshold) }}</td>
+        <td>{% if i.stock==0 %}<span class="inv-badge out">Out of stock</span>{% elif i.stock<=i.low_threshold %}<span class="inv-badge warn">Low stock</span>{% else %}<span class="inv-badge">In stock</span>{% endif %}</td></tr>
+        {% else %}<tr><td colspan="5">No ingredients configured yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <section class="inv-panel">
+    <h3>🧑‍🍳 Recipe mapping</h3>
+    <p class="inv-muted">Link ingredients to one ordered quantity of a dish. Add every required ingredient separately. Saving an existing dish–ingredient pair updates its quantity.</p>
+    {% if ingredients and foods %}
+    <form class="inv-form" method="POST" action="{{ url_for('admin_inventory') }}">
+      <input type="hidden" name="csrf_token" value="{{ session.get('staff_csrf','') }}"><input type="hidden" name="action" value="recipe">
+      <div class="inv-formgrid">
+        <label>Dish<select name="menu_id" required>{% for f in foods %}<option value="{{ f.id }}">{{ f.name }} · {{ f.category }}</option>{% endfor %}</select></label>
+        <label>Ingredient<select name="ingredient_id" required>{% for i in ingredients %}<option value="{{ i.id }}">{{ i.name }} ({{ i.unit }})</option>{% endfor %}</select></label>
+      </div>
+      <label>Amount per ordered dish (whole units)<input name="quantity" type="number" min="1" max="1000000000" step="1" required></label>
+      <button class="inv-btn">Save Recipe Ingredient</button>
+    </form>
+    {% else %}<p class="inv-empty">Add an ingredient and menu dish before mapping a recipe.</p>{% endif %}
+  </section>
+  <section class="inv-panel">
+    <h3>Menu stock availability</h3>
+    <p class="inv-muted">Manual Food Menu switches still apply. Recipe-based stock blocks a dish when less than one portion is possible. Untracked items remain available according to the manual switch.</p>
+    <div class="inv-dishes">
+      {% for f in foods %}
+        <article class="inv-dish">
+          <div class="inv-row"><div><h4>{{ f.name }}</h4><p class="inv-muted">{{ f.category }}</p></div>
+          {% if not f.available %}<span class="inv-badge neutral">Manually disabled</span>
+          {% elif f.portions is none %}<span class="inv-badge neutral">Untracked</span>
+          {% elif f.portions==0 %}<span class="inv-badge out">Stock blocked</span>
+          {% else %}<span class="inv-badge">{{ f.portions }} possible</span>{% endif %}</div>
+          {% for i in f.recipe %}
+          <div class="inv-recipe"><span>{{ i.name }} · {{ i.quantity }} {{ i.unit }}</span>
+            <form method="POST" action="{{ url_for('admin_inventory') }}" onsubmit="return confirm('Remove this recipe ingredient for future orders?')">
+              <input type="hidden" name="csrf_token" value="{{ session.get('staff_csrf','') }}"><input type="hidden" name="action" value="remove_recipe"><input type="hidden" name="menu_id" value="{{ f.id }}"><input type="hidden" name="ingredient_id" value="{{ i.id }}">
+              <button class="inv-btn secondary small">Remove</button>
+            </form>
+          </div>
+          {% else %}<p class="inv-muted" style="margin-top:10px">No recipe configured.</p>{% endfor %}
+        </article>
+      {% endfor %}
+    </div>
+    <p class="inv-muted" style="margin-top:15px">Possible quantities are per dish in isolation. At checkout, all shared ingredients are checked together, and stock is updated in one transaction.</p>
+  </section>
+  <section class="inv-panel">
+    <h3>Stock movement history</h3><p class="inv-muted">Latest 50 movements · Indian Standard Time · order deductions are logged once per ingredient per accepted order.</p>
+    <div class="inv-tablewrap"><table class="inv-table">
+      <thead><tr><th>Time</th><th>Ingredient</th><th>Change</th><th>Remaining</th><th>Reason / note</th><th>Order</th></tr></thead>
+      <tbody>{% for m in moves %}
+        <tr><td>{{ m.time_label }}</td><td>{{ m.name }}</td><td style="color:{{ '#9ae9cd' if m.delta>0 else '#ffbe9a' }}">{{ "+" if m.delta>0 else "" }}{{ m.delta }} {{ m.unit }}</td><td>{{ m.stock_after }} {{ m.unit }}</td><td class="note">{{ m.reason }}{% if m.note %} · {{ m.note }}{% endif %}</td><td>{{ "#" ~ m.order_id if m.order_id else "—" }}</td></tr>
+      {% else %}<tr><td colspan="6">No stock movements recorded.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <p class="inv-muted">Stock is deducted on accepted order placement, not billing. If an order must be corrected or food is wasted, record an appropriate stock adjustment. Dish availability and ingredients depend on the data entered by staff.</p>
+</section>
+{% endblock %}

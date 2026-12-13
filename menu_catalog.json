@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Paneer Tikka",
+    "category": "Starters",
+    "price": 180,
+    "food_type": "Veg",
+    "prep_time": 15,
+    "image": "images/menu/commons_paneer_tikka.jpg",
+    "available": 1
+  },
+  {
+    "name": "Chicken Tikka",
+    "category": "Starters",
+    "price": 250,
+    "food_type": "Non-Veg",
+    "prep_time": 20,
+    "image": "images/menu/commons_chicken_tikka.jpg",
+    "available": 1
+  },
+  {
+    "name": "Dal Tadka",
+    "category": "Main Course",
+    "price": 160,
+    "food_type": "Veg",
+    "prep_time": 15,
+    "image": "images/menu/commons_dal_tadka.jpg",
+    "available": 1
+  },
+  {
+    "name": "Chicken Biryani",
+    "category": "Main Course",
+    "price": 260,
+    "food_type": "Non-Veg",
+    "prep_time": 25,
+    "image": "images/menu/commons_chicken_biryani.jpg",
+    "available": 1
+  },
+  {
+    "name": "Margherita Pizza",
+    "category": "Pizza",
+    "price": 199,
+    "food_type": "Veg",
+    "prep_time": 20,
+    "image": "images/menu/commons_margherita_pizza.jpg",
+    "available": 1
+  },
+  {
+    "name": "Farmhouse Pizza",
+    "category": "Pizza",
+    "price": 299,
+    "food_type": "Veg",
+    "prep_time": 25,
+    "image": "images/menu/commons_farmhouse_pizza.jpg",
+    "available": 1
+  },
+  {
+    "name": "Veg Burger",
+    "category": "Burgers",
+    "price": 120,
+    "food_type": "Veg",
+    "prep_time": 10,
+    "image": "images/menu/commons_veg_burger.jpg",
+    "available": 1
+  },
+  {
+    "name": "Chicken Burger",
+    "category": "Burgers",
+    "price": 179,
+    "food_type": "Non-Veg",
+    "prep_time": 15,
+    "image": "images/menu/commons_chicken_burger.jpg",
+    "available": 1
+  },
+  {
+    "name": "Veg Momos",
+    "category": "Momos",
+    "price": 120,
+    "food_type": "Veg",
+    "prep_time": 15,
+    "image": "images/menu/commons_veg_momos.jpg",
+    "available": 1
+  },
+  {
+    "name": "White Sauce Pasta",
+    "category": "Pasta",
+    "price": 220,
+    "food_type": "Veg",
+    "prep_time": 20,
+    "image": "images/menu/commons_white_sauce_pasta.jpg",
+    "available": 1
+  },
+  {
+    "name": "Cold Coffee",
+    "category": "Beverages",
+    "price": 110,
+    "food_type": "Veg",
+    "prep_time": 5,
+    "image": null,
+    "available": 1
+  },
+  {
+    "name": "Gulab Jamun",
+    "category": "Desserts",
+    "price": 80,
+    "food_type": "Veg",
+    "prep_time": 5,
+    "image": null,
+    "available": 1
+  }
+]

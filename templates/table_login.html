@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Table Dining | DineSync AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='qr.css') }}">
+
+</head>
+
+<body class="{{ avatar if mode == 'welcome' else 'female' }} auth-page">
+
+    <main class="auth-card qr-customer">
+
+        <h2>🍴 DineSync AI</h2>
+
+        {% if table %}
+
+        <span class="qr-table-badge">
+            TABLE {{ '%02d'|format(table) }}
+        </span>
+
+        {% endif %}
+
+
+        {% if mode == 'login' %}
+
+        <div class="login-characters">
+
+            <img class="floating"
+                 src="{{ url_for('static', filename='images/male-avatar.png') }}"
+                 alt="Male character">
+
+            <img class="floating delay"
+                 src="{{ url_for('static', filename='images/female-avatar.png') }}"
+                 alt="Female character">
+
+        </div>
+
+        <h1>Welcome to DineSync!</h1>
+
+        <p>Your table is connected. Sign in to begin.</p>
+
+        {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('table_login') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ session.get('table_csrf', '') }}">
+
+            <label>Email Address</label>
+
+            <input type="email"
+                   name="email"
+                   placeholder="Enter your email"
+                   autocomplete="username"
+                   required>
+
+            <label>Password</label>
+
+            <input type="password"
+                   name="password"
+                   placeholder="Enter your password"
+                   autocomplete="current-password"
+                   required>
+
+            <button class="btn primary full">
+                Sign In →
+            </button>
+
+        </form>
+
+        <p class="bottom-text">
+
+            New to DineSync?
+
+            <a href="{{ url_for('register') }}">
+                Create Account
+            </a>
+
+        </p>
+
+
+        {% elif mode == 'welcome' %}
+
+        <img class="qr-welcome-avatar floating"
+             src="{{ url_for('static', filename='images/' + avatar + '-avatar.png') }}"
+             alt="Your character">
+
+        <h1>Welcome, {{ name }}! 👋</h1>
+
+        <p>Your table is successfully connected.</p>
+
+        <div class="qr-next">
+
+            <h3>🍽️ Digital Food Menu</h3>
+
+            <p>
+                Food categories, dishes and cart
+                will be available in the next stage.
+            </p>
+
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('table_logout') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ session.get('table_csrf', '') }}">
+
+            <button class="btn full">
+                Logout
+            </button>
+
+        </form>
+
+
+        {% elif mode == 'closed' %}
+
+        <h1>Table Not Active</h1>
+
+        <p>
+            Please ask the restaurant staff
+            to activate your table.
+        </p>
+
+
+        {% else %}
+
+        <h1>Scan Your Table QR</h1>
+
+        <p>
+            Scan the QR code at your table
+            to start your dining experience.
+        </p>
+
+        {% endif %}
+
+    </main>
+
+</body>
+
+</html>

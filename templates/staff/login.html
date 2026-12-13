@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Login | DineSync AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="management-ui staff-login-page">
+
+    <div class="ambient orb-one"></div>
+    <div class="ambient orb-two"></div>
+
+    <main class="staff-login-container">
+
+        <section class="staff-illustration">
+
+            <div class="management-brand">
+                🍴 DineSync AI
+            </div>
+
+            <span class="management-tag">
+                RESTAURANT MANAGEMENT
+            </span>
+
+            <h1>Great food.<br>Smarter management.</h1>
+
+            <p>
+                Manage your restaurant, team and operations
+                from one intelligent platform.
+            </p>
+
+            <img class="management-avatar"
+                 src="{{ url_for('static', filename='images/male-avatar.png') }}"
+                 alt="Restaurant manager">
+
+        </section>
+
+        <section class="staff-login-form">
+
+            <span class="management-tag">
+                SECURE STAFF PORTAL
+            </span>
+
+            <h1>Welcome Back!</h1>
+
+            <p>Sign in to your management workspace.</p>
+
+            {% if error %}
+
+                <div class="management-message">
+                    {{ error }}
+                </div>
+
+            {% endif %}
+
+            <form method="POST">
+
+                <label>Email Address</label>
+
+                <input type="email"
+                       name="email"
+                       placeholder="Enter staff email"
+                       autocomplete="username"
+                       required>
+
+                <label>Password</label>
+
+                <input type="password"
+                       name="password"
+                       placeholder="Enter password"
+                       autocomplete="current-password"
+                       required>
+
+                <button class="management-button"
+                        type="submit">
+
+                    Sign In →
+
+                </button>
+
+            </form>
+
+            <div class="staff-security">
+
+                🔒 Authorized restaurant staff only
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

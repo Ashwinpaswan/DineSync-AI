@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Food Menu | DineSync AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='menu.css') }}">
+
+</head>
+
+<body class="{{ avatar }}">
+
+<main class="food-page">
+
+    <header class="food-header">
+
+        <h2>🍴 DineSync AI</h2>
+
+        <span class="food-table">
+            Table {{ table }}
+        </span>
+
+    </header>
+
+    <section class="food-hero">
+
+        <div>
+
+            <p>HELLO, {{ name }}!</p>
+
+            <h1>What's your craving today?</h1>
+
+            <p>Fresh food, delicious moments.</p>
+
+        </div>
+
+        <img class="floating"
+             src="{{ url_for('static', filename='images/' + avatar + '-avatar.png') }}"
+             alt="Your character">
+
+    </section>
+
+    {% if message %}
+        <div class="food-message">{{ message }}</div>
+    {% endif %}
+
+    <input id="searchFood"
+           class="food-search"
+           placeholder="Search your favourite food...">
+
+    <div class="food-categories">
+
+        <button class="category-btn active"
+                onclick="filterCategory('All', this)">
+            All
+        </button>
+
+        {% for category in categories %}
+
+        <button class="category-btn"
+                onclick="filterCategory({{ category|tojson }}, this)">
+            {{ category }}
+        </button>
+
+        {% endfor %}
+
+    </div>
+
+    <select id="foodType" class="food-search"
+            onchange="applyFilters()">
+
+        <option value="All">All Food Types</option>
+        <option value="Veg">Vegetarian</option>
+        <option value="Non-Veg">Non-Vegetarian</option>
+
+    </select>
+
+
+    <div class="food-grid">
+
+        {% for food in foods %}
+
+        <article class="food-card"
+                 data-category="{{ food.category }}"
+                 data-type="{{ food.food_type }}"
+                 data-name="{{ food.name }}">
+
+            {% if food.image %}
+
+            <img class="food-photo"
+                 src="{{ url_for('static', filename=food.image) }}"
+                 alt="{{ food.name }}">
+
+            {% else %}
+
+            <div class="food-placeholder">
+                Photo coming soon
+            </div>
+
+            {% endif %}
+
+            <div class="food-info">
+
+                <small class="{{ 'veg' if food.food_type == 'Veg' else 'nonveg' }}">
+                    ● {{ food.food_type }}
+                </small>
+
+                <h3>{{ food.name }}</h3>
+
+                <p>⏱ {{ food.prep_time }} min</p>
+
+                <div class="food-price">
+
+                    <strong>₹{{ food.price }}</strong>
+
+                    <button class="btn primary"
+                            data-id="{{ food.id }}"
+                            data-name="{{ food.name }}"
+                            data-price="{{ food.price }}"
+                            onclick="addFood(this)">
+                        Add +
+                    </button>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+
+    <section class="food-cart">
+
+        <h2>🛒 Your Cart</h2>
+
+        <div id="cartItems">
+            Your cart is empty.
+        </div>
+
+        <h3>
+            Total: ₹<span id="cartTotal">0</span>
+        </h3>
+
+        <form method="POST"
+              action="{{ url_for('place_order') }}"
+              onsubmit="return submitOrder()">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ session.get('table_csrf', '') }}">
+
+            <input type="hidden"
+                   id="cartData"
+                   name="cart">
+
+            <textarea name="instructions"
+                      maxlength="500"
+                      placeholder="Special instructions: less spicy, no onion..."></textarea>
+
+            <button class="btn primary full"
+                    id="placeOrder"
+                    type="submit"
+                    disabled>
+                Place Order →
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <section class="food-cart">
+
+        <h2>My Orders</h2>
+
+        {% for order in orders %}
+
+        <div class="cart-row">
+
+            <span>Order #{{ order.id }}</span>
+
+            <strong>
+                ₹{{ order.total }} — {{ order.status }}
+            </strong>
+
+        </div>
+
+        {% else %}
+
+        <p>No orders placed yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+    <form method="POST"
+          action="{{ url_for('table_logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ session.get('table_csrf', '') }}">
+
+        <button class="btn">Logout</button>
+
+    </form>
+
+</main>
+
+
+<script>
+
+    let currentCategory = "All";
+
+    const cart = {};
+
+    function filterCategory(category, button) {
+
+        currentCategory = category;
+
+        document.querySelectorAll(".category-btn")
+            .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        applyFilters();
+    }
+
+
+    function applyFilters() {
+
+        const search = document
+            .getElementById("searchFood")
+            .value.toLowerCase();
+
+        const type = document
+            .getElementById("foodType").value;
+
+        document.querySelectorAll(".food-card")
+            .forEach(card => {
+
+                const categoryMatch =
+                    currentCategory === "All" ||
+                    card.dataset.category === currentCategory;
+
+                const searchMatch =
+                    card.dataset.name.toLowerCase()
+                        .includes(search);
+
+                const typeMatch =
+                    type === "All" ||
+                    card.dataset.type === type;
+
+                card.hidden = !(
+                    categoryMatch &&
+                    searchMatch &&
+                    typeMatch
+                );
+            });
+    }
+
+
+    document.getElementById("searchFood")
+        .addEventListener("input", applyFilters);
+
+
+    function addFood(button) {
+
+        const id = button.dataset.id;
+
+        if (!cart[id]) {
+
+            cart[id] = {
+                name: button.dataset.name,
+                price: Number(button.dataset.price),
+                quantity: 0
+            };
+        }
+
+        if (cart[id].quantity < 20) {
+            cart[id].quantity++;
+        }
+
+        updateCart();
+    }
+
+
+    function removeFood(id) {
+
+        if (!cart[id]) return;
+
+        cart[id].quantity--;
+
+        if (cart[id].quantity === 0) {
+            delete cart[id];
+        }
+
+        updateCart();
+    }
+
+
+    function updateCart() {
+
+        const items = document.getElementById("cartItems");
+
+        items.replaceChildren();
+
+        let total = 0;
+
+        Object.entries(cart).forEach(([id, food]) => {
+
+            total += food.price * food.quantity;
+
+            const row = document.createElement("div");
+            row.className = "cart-row";
+
+            const label = document.createElement("span");
+
+            label.textContent =
+                food.quantity + " × " + food.name;
+
+            const price = document.createElement("strong");
+
+            price.textContent =
+                "₹" + food.price * food.quantity;
+
+            const minus = document.createElement("button");
+
+            minus.type = "button";
+            minus.textContent = "−";
+            minus.className = "btn";
+
+            minus.onclick = () => removeFood(id);
+
+            row.append(label, price, minus);
+
+            items.appendChild(row);
+        });
+
+        if (Object.keys(cart).length === 0) {
+            items.textContent = "Your cart is empty.";
+        }
+
+        document.getElementById("cartTotal")
+            .textContent = total;
+
+        document.getElementById("placeOrder")
+            .disabled = total === 0;
+    }
+
+
+    function submitOrder() {
+
+        if (Object.keys(cart).length === 0) {
+            return false;
+        }
+
+        const quantities = {};
+
+        Object.entries(cart).forEach(([id, food]) => {
+
+            quantities[id] = food.quantity;
+        });
+
+        document.getElementById("cartData").value =
+            JSON.stringify(quantities);
+
+        document.getElementById("placeOrder").disabled = true;
+
+        return true;
+    }
+
+</script>
+
+<a href="{{ url_for('track_orders') }}"
+   style="display:block;
+          margin:20px;
+          padding:16px;
+          border-radius:15px;
+          text-align:center;
+          background:linear-gradient(135deg,#9ef0d8,#60c5b6);
+          color:#123b36;
+          font-weight:bold;
+          text-decoration:none;
+          box-shadow:0 5px 0 #3c958b;">
+
+     Track My Orders
+
+</a>
+<a href="{{ url_for('customer_recommendations') }}"
+   style="display:block; margin:20px auto;
+          padding:15px; text-align:center;
+          background:#8ce0d1; color:#103c37;
+          border-radius:12px; font-weight:bold;
+          text-decoration:none;">
+    ✨ Smart Food Assistant
+</a>
+
+
+
+</body>
+</html>
